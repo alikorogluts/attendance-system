@@ -64,7 +64,7 @@ class _AttendanceScreenState extends State<AttendanceScreen> {
           primary: Colors.blueGrey,
           secondary: Colors.cyanAccent,
         ),
-        cardTheme: CardTheme(
+        cardTheme: CardThemeData(
           shape: RoundedRectangleBorder(
             borderRadius: BorderRadius.circular(16),
           ),
