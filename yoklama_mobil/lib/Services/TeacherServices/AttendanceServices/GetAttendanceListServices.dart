@@ -31,7 +31,7 @@ Future<List<GetAttendaceList.Lesson>> getAttendaceList(
       print('Hata: $errorMessage');
       throw errorMessage; // sadece mesajı fırlat
     } else {
-      print('Beklenmeyen hata: ${response.statusCode}, ${response.body}');
+      print('Beklenmeyen hata: ${response.statusCode}');
       throw 'Beklenmeyen bir hata oluştu';
     }
   } catch (e) {

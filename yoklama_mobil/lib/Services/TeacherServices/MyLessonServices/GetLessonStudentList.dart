@@ -28,7 +28,7 @@ Future<List<GetLessonStudentList.StudentLesson>> getLessonStudentList(
           .map((lesson) => GetLessonStudentList.StudentLesson.fromJson(lesson))
           .toList(); // Use the alias here
     } else {
-      print('Hata: ${response.statusCode}, ${response.body}');
+      print('Hata: ${response.statusCode}');
       throw Exception('Failed to load lessons');
     }
   } catch (e) {

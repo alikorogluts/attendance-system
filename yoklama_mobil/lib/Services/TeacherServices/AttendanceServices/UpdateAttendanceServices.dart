@@ -25,7 +25,7 @@ Future<Map<String, dynamic>?> updateAttendance(
       final data = jsonDecode(response.body);
       return data;
     } else {
-      print('Hata: ${response.statusCode}, ${response.body}');
+      print('Hata: ${response.statusCode}');
       return null;
     }
   } catch (e) {

@@ -23,9 +23,9 @@ Future<int> register(String email, String password, String fullName, String code
     if (response.statusCode == 200) {
       final data = jsonDecode(response.body);
 
-      print('Giriş başarılı: $data');
+      print('Kayıt tamamlandı.');
     } else {
-      print('Hata: ${response.statusCode}, ${response.body}');
+      print('Hata: ${response.statusCode}');
     }
     return response.statusCode;
   } catch (e) {

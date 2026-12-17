@@ -51,9 +51,9 @@ namespace WepApi.Controllers
 
                 return Ok(new {mesage ="Ders Başarı ile Oluşturuldu" });
             }
-            catch (Exception ex)
+            catch (Exception)
             {
-                return BadRequest(new { mesage = $"Ders oluşturulmadı hata kodu ={ex.Message} " });
+                return BadRequest(new { mesage = "Ders oluşturulamadı." });
             }
 
         }
@@ -144,9 +144,9 @@ namespace WepApi.Controllers
 
                 return Ok(new { success = true,message="Silme işlemi başarılı"});
             }
-            catch (Exception ex)
+            catch (Exception)
             {
-                return BadRequest(new { success = false, message = ex.Message });
+                return BadRequest(new { success = false, message = "İşlem tamamlanamadı." });
             }
         }
 
@@ -224,20 +224,20 @@ namespace WepApi.Controllers
             {
                 _context.SaveChanges();
             }
-            catch (DbUpdateException dbEx)
+            catch (DbUpdateException)
             {
                 return StatusCode(500, new
                 {
                     success = false,
-                    message = "Veritabanı hatası: " + dbEx.InnerException?.Message
+                    message = "Yoklama kaydedilemedi."
                 });
             }
-            catch (Exception ex)
+            catch (Exception)
             {
                 return StatusCode(500, new
                 {
                     success = false,
-                    message = "Beklenmeyen hata: " + ex.Message
+                    message = "İşlem tamamlanamadı."
                 });
             }
 

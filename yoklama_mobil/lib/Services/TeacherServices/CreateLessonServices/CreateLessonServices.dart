@@ -29,7 +29,7 @@ Future<Map<String, dynamic>?> createLesson(
       final data = jsonDecode(response.body);
       return data;
     } else {
-      print('Hata: ${response.statusCode}, ${response.body}');
+      print('Hata: ${response.statusCode}');
       return null;
     }
   } catch (e) {

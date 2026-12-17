@@ -57,7 +57,7 @@ Future<bool> login(BuildContext context, String email, String password) async {
       print('Kimlik bilgileri hatalı!');
       return false; // Hatalı giriş
     } else {
-      print('Hata: ${response.statusCode}, ${response.body}');
+      print('Hata: ${response.statusCode}');
       return false;
     }
   } catch (e) {
