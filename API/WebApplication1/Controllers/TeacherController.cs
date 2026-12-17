@@ -13,8 +13,10 @@ namespace WepApi.Controllers
 {
     [Route("api/[controller]")]
     [ApiController]
+    [Microsoft.AspNetCore.Authorization.Authorize(Roles = "Teacher")]
     public class TeacherController : ControllerBase
     {
+        private int OwnerId => int.Parse(User.FindFirst(System.Security.Claims.ClaimTypes.NameIdentifier)!.Value);
         private readonly TeacherServices _teacherServices;
         private readonly ApplicationDbContext _context;
 
@@ -27,7 +29,7 @@ namespace WepApi.Controllers
         [HttpPost("CreateLesson")]
         public IActionResult CreateLesson([FromBody] CreateLessonRequestDto data)
         {
-            var teacher = _teacherServices.GetTeacher(data.email.ToString());
+            var teacher = _context.Teachers.FirstOrDefault(t => t.TeacherId == OwnerId);
             if (teacher == null)
             {
                 return BadRequest(new { mesage = "Öğretim görevlisi bulunamadı." });
@@ -64,7 +66,7 @@ namespace WepApi.Controllers
             }
 
             // Öğretim görevlisini email ile al
-            var teacher = _teacherServices.GetTeacher(data.email);
+            var teacher = _context.Teachers.FirstOrDefault(t => t.TeacherId == OwnerId);
             if (teacher == null)
             {
                 return NotFound(new { message = "Öğretim görevlisi bulunamadı." });
@@ -99,7 +101,7 @@ namespace WepApi.Controllers
         public IActionResult GetLessonStudentList([FromQuery] GetLessonStudentListRequestDto data)
         {
             var studentList = _context.StudentLessons
-                .Where(StudentLesson => StudentLesson.LessonId == data.LessonId)
+                .Where(StudentLesson => StudentLesson.LessonId == data.LessonId && StudentLesson.Lesson.TeacherId == OwnerId)
                 .Select(l => new
                 {
                     l.Id,
@@ -126,7 +128,7 @@ namespace WepApi.Controllers
                 var studentLesson = _context.StudentLessons
                     .Include(sl => sl.Lesson)
                     .Include(sl => sl.Attendances) // Öğrencinin yoklamalarını da dahil ettik
-                    .FirstOrDefault(sl => sl.Id == studentLessonId );
+                    .FirstOrDefault(sl => sl.Id == studentLessonId && sl.Lesson.TeacherId == OwnerId);
 
                 if (studentLesson == null)
                     return BadRequest(new { success = false, message = "Öğrenci bulunamadı." });
@@ -166,7 +168,7 @@ namespace WepApi.Controllers
 
             var lesson = _context.Lessons
                 .Include(l => l.StudentLessons)
-                .FirstOrDefault(l => l.LessonId == model.LessonId);
+                .FirstOrDefault(l => l.LessonId == model.LessonId && l.TeacherId == OwnerId);
 
             if (lesson?.StudentLessons == null || !lesson.StudentLessons.Any())
                 return NotFound(new { success = false, message = "Ders veya öğrenci kayıtları bulunamadı!" });
@@ -253,8 +255,7 @@ namespace WepApi.Controllers
         [HttpGet("GetAttendancesByTeacher/{teacherEmail}")]
         public IActionResult GetAttendancesByTeacher(string teacherEmail)
         {
-            var teacher = _context.Teachers.FirstOrDefault(t => t.Email == teacherEmail);
-            var teacherId = teacher.TeacherId;
+            var teacherId = OwnerId;
             var lessons = _context.Lessons
                 .Where(l => l.TeacherId == teacherId)
                 .Include(l => l.StudentLessons)
@@ -306,7 +307,7 @@ namespace WepApi.Controllers
         {
             var attendance = _context.Attendances
                 .Include(a => a.StudentLesson)
-                .FirstOrDefault(a => a.AttendanceId == model.AttendanceId);
+                .FirstOrDefault(a => a.AttendanceId == model.AttendanceId && a.StudentLesson.Lesson.TeacherId == OwnerId);
 
             if (attendance == null)
             {

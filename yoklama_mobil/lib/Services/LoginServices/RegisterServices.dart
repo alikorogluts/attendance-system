@@ -1,27 +1,22 @@
 import 'dart:convert';
-import 'dart:io';
-import 'package:http/io_client.dart';
 
-Future<int> register(String email, String password, String fullName) async {
-  final HttpClient client = HttpClient();
+import 'package:yoklama_mobil/Services/api.dart';
 
-  // Sertifika doğrulamasını atlatmak için
-  client.badCertificateCallback =
-      (X509Certificate cert, String host, int port) => true;
+Future<int> register(String email, String password, String fullName, String code) async {
 
-  final ioClient = IOClient(client);
 
   // Android emülatörü için localhost yerine 10.0.2.2 kullanılmalı
-  final url = Uri.parse('https://10.0.2.2:7170/api/Acount/Register');
+  final url = Uri.parse('$apiBase/api/Acount/Register');
 
   try {
-    final response = await ioClient.post(
+    final response = await apiClient.post(
       url,
       headers: {'Content-Type': 'application/json'},
       body: jsonEncode({
         'email': email,
         'password': password,
         'fullName': fullName,
+        'code': code,
       }),
     );
 

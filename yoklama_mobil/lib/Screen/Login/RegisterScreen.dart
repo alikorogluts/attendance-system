@@ -66,35 +66,22 @@ class _RegisterScreenState extends State<RegisterScreen> {
         _isLoading = true; // Yükleme animasyonunu başlat
       });
 
-      String? code = await sendCode(_emailController.text);
-
-      if (code == null) {
+      final sent = await sendCode(_emailController.text);
+      if (!mounted) return;
+      if (!sent) {
         setState(() {
           _isLoading = false;
-          _errorMessage = "Kod gönderilemedi. Lütfen tekrar deneyin.";
-        });
-
-        return;
-      }
-
-      if (code == "1") {
-        setState(() {
-          _isLoading = false;
-          _errorMessage = "Zaten kayıtlı bir hesabınız bulunmaktadır";
+          _errorMessage = "Kod gönderilemedi. Bir dakika sonra tekrar deneyin.";
         });
         return;
       }
-
-      setState(() {
-        _isLoading = false;
-      });
+      setState(() => _isLoading = false);
 
       Navigator.push(
         context,
         MaterialPageRoute(
           builder:
               (context) => VerifyCode(
-                verfyCode: code,
                 username: _usernameController.text,
                 surname: _surnameController.text,
                 email: _emailController.text,

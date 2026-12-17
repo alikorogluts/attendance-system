@@ -32,7 +32,7 @@ class _MyAppState extends State<MyApp> {
     SharedPreferences prefs = await SharedPreferences.getInstance();
 
     // Session kontrolü yap
-    String? email = prefs.getString("user_email");
+    String? email = prefs.getString("user_mail");
     String? role = prefs.getString("user_role");
 
     if (email == null || role == null) {
@@ -42,11 +42,14 @@ class _MyAppState extends State<MyApp> {
     }
 
     // Eğer session doluysa API'ye gidip oturumu doğrula
-    Map<String, dynamic>? response = await sessionCheck(email);
+    Map<String, dynamic>? response = await sessionCheck();
+    if (!mounted) return;
 
     if (response != null && response['message'] == "True") {
       String fetchedRole = response['role'] ?? "Student";
 
+      await prefs.setString("user_mail", response["email"] as String);
+      if (!mounted) return;
       setState(() {
         _defaultScreen =
             fetchedRole == "Teacher"

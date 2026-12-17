@@ -1,13 +1,11 @@
-﻿using WepApi.Entities;
-using MailKit.Net.Smtp;
-using MimeKit;
-using Microsoft.AspNetCore.Identity;
-using System.Net.Mail;
+using WepApi.Entities;
 using WepApi.Context;
 using WepApi.Dto.AccountDtos;
 
 namespace WepApi.Services
 {
+    public record Account(string Email, string Name, string Role, int Id);
+
     public class LoginServices
     {
         private readonly ApplicationDbContext _context;
@@ -19,10 +17,10 @@ namespace WepApi.Services
             _context = context;
         }
 
-        public int LoginCheck(string email, string password)
+        public Account? LoginCheck(string email, string password)
         {
             if (string.IsNullOrEmpty(email) || string.IsNullOrEmpty(password))
-                return 1;
+                return null;
 
             var student = _context.Students.FirstOrDefault(s => s.Email == email);
             if (student != null && AccountPassword.Verify(email, student.Password, password, out var studentHash))
@@ -32,7 +30,7 @@ namespace WepApi.Services
                     student.Password = studentHash;
                     _context.SaveChanges();
                 }
-                return 2;
+                return new(student.Email, student.FullName, "Student", student.StudentId);
             }
 
             var teacher = _context.Teachers.FirstOrDefault(t => t.Email == email);
@@ -43,10 +41,10 @@ namespace WepApi.Services
                     teacher.Password = teacherHash;
                     _context.SaveChanges();
                 }
-                return 3;
+                return new(teacher.Email, teacher.FullName, "Teacher", teacher.TeacherId);
             }
 
-            return 1;
+            return null;
         }
 
         public string RegisterUser(RegisterRequestDto data)
@@ -96,62 +94,15 @@ namespace WepApi.Services
                 _context.SaveChanges();
                 return "Kayıt başarıyla tamamlandı";
             }
-            catch (Exception ex)
+            catch (Microsoft.EntityFrameworkCore.DbUpdateException)
             {
-                return $"Hata: {ex.Message}";
+                return "Kayıt yapılamadı.";
             }
         }
 
-        public int SendCode(string email)
-        {
-            try
-            {
-                if (!IsEmailAvailable(email))
-                {
-                    return 0;
-                }
-                var smtpUser = Environment.GetEnvironmentVariable("SMTP_USER");
-                var smtpPassword = Environment.GetEnvironmentVariable("SMTP_APP_PASSWORD");
-                if (string.IsNullOrWhiteSpace(smtpUser) || string.IsNullOrWhiteSpace(smtpPassword))
-                    return 0;
-                var code = System.Security.Cryptography.RandomNumberGenerator.GetInt32(100000, 1000000);
-                var message = new MimeMessage();
-
-                message.From.Add(new MailboxAddress("Attendance", smtpUser));
-                message.To.Add(new MailboxAddress("Kullanıcı", email));
-                message.Subject = "Doğrulama Kodu";
-                message.Body = new TextPart("plain")
-                {
-                    Text = $"Doğrulama kodunuz: {code}"
-                };
-
-                using var client = new MailKit.Net.Smtp.SmtpClient();
-                client.Connect("smtp.gmail.com", 587, MailKit.Security.SecureSocketOptions.StartTls);
-                client.Authenticate(smtpUser, smtpPassword);
-                client.Send(message);
-                client.Disconnect(true);
-
-                return code;
-            }
-            catch
-            {
-                return 0;
-            }
-        }
-
-        private bool IsEmailAvailable(string email)
+        public bool IsEmailAvailable(string email)
         {
             return !_context.Students.Any(s => s.Email == email) && !_context.Teachers.Any(t => t.Email == email);
-        }
-
-
-        public string GetUserName(string email)
-        {
-            var student = _context.Students.FirstOrDefault(s => s.Email == email);
-            if (student != null)
-                return student.FullName;
-            var teacher = _context.Teachers.FirstOrDefault(t => t.Email == email);
-            return teacher?.FullName;
         }
     }
 }

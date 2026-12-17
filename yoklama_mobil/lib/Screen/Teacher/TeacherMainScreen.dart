@@ -1,3 +1,4 @@
+import 'package:yoklama_mobil/Services/LoginServices/SessionServices.dart';
 import 'package:flutter/material.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:yoklama_mobil/Screen/Teacher/AttendanceScreen/AttendanceScreen.dart';
@@ -74,10 +75,8 @@ class _TeacherMainScreenState extends State<TeacherMainScreen> {
   }
 
   Future<void> _logout() async {
-    final SharedPreferences prefs = await SharedPreferences.getInstance();
-    await prefs.remove("user_mail");
-    await prefs.remove("user_role");
-    await prefs.remove("user_name");
+    await logout();
+    if (!mounted) return;
     // Login ekranına yönlendiriyoruz (LoginScreen tanımlı olmalı)
     Navigator.pushReplacement(
       context,

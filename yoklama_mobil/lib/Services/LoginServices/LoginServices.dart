@@ -1,7 +1,7 @@
 import 'dart:convert';
-import 'dart:io';
+
 import 'package:flutter/material.dart';
-import 'package:http/io_client.dart';
+import 'package:yoklama_mobil/Services/api.dart';
 import 'package:yoklama_mobil/Screen/Teacher/TeacherMainScreen.dart';
 import 'package:yoklama_mobil/Screen/Student/StudentMainScreen.dart';
 
@@ -15,15 +15,11 @@ Future<void> _saveSession(String email, String role, String username) async {
 }
 
 Future<bool> login(BuildContext context, String email, String password) async {
-  final HttpClient client = HttpClient();
-  client.badCertificateCallback =
-      (X509Certificate cert, String host, int port) => true;
 
-  final ioClient = IOClient(client);
-  final url = Uri.parse('https://10.0.2.2:7170/api/Acount/Login');
+  final url = Uri.parse('$apiBase/api/Acount/Login');
 
   try {
-    final response = await ioClient.post(
+    final response = await apiClient.post(
       url,
       headers: {'Content-Type': 'application/json'},
       body: jsonEncode({'email': email, 'password': password}),
@@ -37,7 +33,8 @@ Future<bool> login(BuildContext context, String email, String password) async {
         return false;
       }
 
-      String sessionEmail = email;
+      await sessionStorage.write(key: tokenKey, value: data['token'] as String);
+      String sessionEmail = data['email'] as String;
       String userRole = data["role"];
       String userName = data["username"];
 
