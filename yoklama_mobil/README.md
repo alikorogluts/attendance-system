@@ -1,16 +1,16 @@
-# yoklama_mobil
+# Attendance System · Flutter client
 
-A new Flutter project.
+The [teacher screens](lib/Screen/Teacher) support class attendance and corrections. The [student screens](lib/Screen/Student) provide the student view.
 
-## Getting Started
+## Local setup
 
-This project is a starting point for a Flutter application.
+Start the [ASP.NET Core API](../README.md) with synthetic data. Check the API addresses under [Services](lib/Services) and use a host reachable from the device. Run these commands from `yoklama_mobil`.
 
-A few resources to get you started if this is your first Flutter project:
+```sh
+flutter doctor
+flutter pub get
+flutter analyze
+flutter run
+```
 
-- [Lab: Write your first Flutter app](https://docs.flutter.dev/get-started/codelab)
-- [Cookbook: Useful Flutter samples](https://docs.flutter.dev/cookbook)
-
-For help getting started with Flutter development, view the
-[online documentation](https://docs.flutter.dev/), which offers tutorials,
-samples, guidance on mobile development, and a full API reference.
+For a manual check, open a class with a test teacher account, mark one student present and reopen the attendance list. Correct the record and check that the updated state survives a refresh.
