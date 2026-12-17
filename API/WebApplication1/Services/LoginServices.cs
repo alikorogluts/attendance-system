@@ -94,10 +94,14 @@ namespace WepApi.Services
                 {
                     return 0;
                 }
-                var code = new Random().Next(100000, 999999);
+                var smtpUser = Environment.GetEnvironmentVariable("SMTP_USER");
+                var smtpPassword = Environment.GetEnvironmentVariable("SMTP_APP_PASSWORD");
+                if (string.IsNullOrWhiteSpace(smtpUser) || string.IsNullOrWhiteSpace(smtpPassword))
+                    return 0;
+                var code = System.Security.Cryptography.RandomNumberGenerator.GetInt32(100000, 1000000);
                 var message = new MimeMessage();
 
-                message.From.Add(new MailboxAddress("Sistem Yöneticisi", "alikorogluts@gmail.com"));
+                message.From.Add(new MailboxAddress("Attendance", smtpUser));
                 message.To.Add(new MailboxAddress("Kullanıcı", email));
                 message.Subject = "Doğrulama Kodu";
                 message.Body = new TextPart("plain")
@@ -106,8 +110,8 @@ namespace WepApi.Services
                 };
 
                 using var client = new MailKit.Net.Smtp.SmtpClient();
-                client.Connect("smtp.gmail.com", 587, false);
-                client.Authenticate("alikorogluts@gmail.com", "emys grkk efmd pwtr");
+                client.Connect("smtp.gmail.com", 587, MailKit.Security.SecureSocketOptions.StartTls);
+                client.Authenticate(smtpUser, smtpPassword);
                 client.Send(message);
                 client.Disconnect(true);
 

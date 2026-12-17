@@ -12,6 +12,8 @@ A Flutter app and ASP.NET Core API for recording attendance by lesson. Teachers 
 
 The API targets .NET 6 and uses SQL Server. Check the connection in [ApplicationDbContext](API/WebApplication1/Context/ApplicationDbContext.cs) before running. Use a separate test database and review [the login service](API/WebApplication1/Services/LoginServices.cs) before creating accounts. It currently compares passwords directly. Use synthetic credentials only.
 
+For outgoing verification mail, set `SMTP_USER` and `SMTP_APP_PASSWORD` on the server. Use a fresh app password for a dedicated test mailbox. Missing settings disable sending.
+
 Install the Flutter SDK and run `flutter doctor`. Point the mobile services at an API address reachable from the emulator or device. A physical phone resolves localhost to itself.
 
 Run the backend from the repository root.
