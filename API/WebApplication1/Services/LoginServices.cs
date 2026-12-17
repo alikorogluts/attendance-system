@@ -24,13 +24,27 @@ namespace WepApi.Services
             if (string.IsNullOrEmpty(email) || string.IsNullOrEmpty(password))
                 return 1;
 
-            var student = _context.Students.FirstOrDefault(s => s.Email == email && s.Password == password);
-            if (student != null)
+            var student = _context.Students.FirstOrDefault(s => s.Email == email);
+            if (student != null && AccountPassword.Verify(email, student.Password, password, out var studentHash))
+            {
+                if (studentHash != null)
+                {
+                    student.Password = studentHash;
+                    _context.SaveChanges();
+                }
                 return 2;
+            }
 
-            var teacher = _context.Teachers.FirstOrDefault(t => t.Email == email && t.Password == password);
-            if (teacher != null)
+            var teacher = _context.Teachers.FirstOrDefault(t => t.Email == email);
+            if (teacher != null && AccountPassword.Verify(email, teacher.Password, password, out var teacherHash))
+            {
+                if (teacherHash != null)
+                {
+                    teacher.Password = teacherHash;
+                    _context.SaveChanges();
+                }
                 return 3;
+            }
 
             return 1;
         }
@@ -39,6 +53,8 @@ namespace WepApi.Services
         {
             try
             {
+                if (string.IsNullOrWhiteSpace(data.email) || string.IsNullOrWhiteSpace(data.password))
+                    return "E-posta ve parola zorunludur.";
                 if (!IsEmailAvailable(data.email))
                 {
                     return "Bu e-posta zaten kayıtlı";
@@ -56,7 +72,7 @@ namespace WepApi.Services
                     {
                         StudentId = studentNumber,
                         Email = data.email,
-                        Password = data.password,
+                        Password = AccountPassword.Hash(data.email, data.password),
                         FullName = data.fullName
                     };
 
@@ -67,7 +83,7 @@ namespace WepApi.Services
                     var teacher = new Teacher
                     {
                         Email = data.email,
-                        Password = data.password,
+                        Password = AccountPassword.Hash(data.email, data.password),
                         FullName = data.fullName
                     };
                     _context.Teachers.Add(teacher);

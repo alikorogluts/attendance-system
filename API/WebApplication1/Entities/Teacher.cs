@@ -18,7 +18,9 @@ namespace WepApi.Entities
 
         [Required]
         [DataType(DataType.Password)]
-        public string Password { get; set; } = "Sifre123!";
+        [Newtonsoft.Json.JsonIgnore]
+        [System.Text.Json.Serialization.JsonIgnore]
+        public string Password { get; set; } = string.Empty;
 
         // Navigation Property
         public ICollection<Lesson> Lessons { get; set; } = new List<Lesson>();
