@@ -2,7 +2,19 @@
 
 [![API and mobile checks](https://github.com/alikorogluts/attendance-system/actions/workflows/build.yml/badge.svg)](https://github.com/alikorogluts/attendance-system/actions/workflows/build.yml)
 
-A Flutter app and an ASP.NET Core 10 API for university attendance. Teachers record classes and correct past sessions. Students join with a course code and see their own attendance history.
+University attendance management project with a Flutter mobile client, ASP.NET Core API and a separate MVC web application. Teachers manage courses and attendance records; students enroll with a course code and review their own attendance history.
+
+## Project overview
+
+| Module | Stack | Status |
+| --- | --- | --- |
+| [API](API/) | ASP.NET Core 10, EF Core, SQL Server | Included in this repository |
+| [Mobile](yoklama_mobil/) | Flutter, Dart | Included in this repository |
+| [MVC](MVC/) | ASP.NET Core MVC 9, Razor, EF Core | Separate legacy web application |
+| Original archive API and mobile | ASP.NET Core 6, Flutter, Firebase | Original archive import pending |
+| ForgetPasswordSite | ASP.NET Core MVC 6 | Independent original reset website; import pending |
+
+The README describes the code currently on GitHub. The May 2025 archive contains a different API and mobile client; those sources and their independent reset website have not yet replaced the published implementation.
 
 [API guide](API/README.md) · [Flutter setup](yoklama_mobil/README.md) · [Session checks](API/SessionChecks/Program.cs) · [MVC recovered web module](MVC/README.md)
 
@@ -31,7 +43,7 @@ sequenceDiagram
     API-->>App: Return matching students
 ```
 
-## Explore the implementation
+## Architecture and source map
 
 The recovered `MVC/` source is a separate legacy Razor web implementation with its own database; it is development-only, not a drop-in replacement for the API.
 
@@ -70,13 +82,13 @@ flutter test
 flutter analyze --no-fatal-infos --no-fatal-warnings
 ```
 
-## Restored archive features
+## Features in the current GitHub version
 
 - Forgot-password flow: request a reset code (`POST /api/Acount/ForgetPassword`) and submit the emailed code with a new 10–128 character password (`POST /api/Acount/ResetPassword`). No Firebase or shared client API key is required.
 - Teacher reports: filter lessons and individual sessions by name/date, inspect student records and explicitly copy only the filtered CSV to the clipboard. Handle exported student data as confidential.
 - The old standalone reset website, PDF printing and Firebase push notifications are not enabled in this version; they need separate validated integration and, for FCM, fresh server-side credentials.
 
-## Operational limits
+## Security and operational limits
 
 - A verification code expires after five minutes or five incorrect attempts. Requests for a new code are limited to one per minute per address.
 - Sessions and codes live in one API process. Restarting it signs users out. Multiple instances would need shared storage with atomic code consumption.
