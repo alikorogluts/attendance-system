@@ -10,6 +10,7 @@ class VerifyCode extends StatefulWidget {
   final String username;
   final String surname;
   final String password;
+  final String verfyCode;
 
   const VerifyCode({
     super.key,
@@ -17,6 +18,7 @@ class VerifyCode extends StatefulWidget {
     required this.username,
     required this.surname,
     required this.password,
+    required this.verfyCode,
   });
 
   @override
@@ -26,17 +28,44 @@ class VerifyCode extends StatefulWidget {
 class _VerifyCodeState extends State<VerifyCode> {
   final TextEditingController _codeController = TextEditingController();
   bool _isLoading = false;
+  late String currentCode;
+
+  @override
+  void initState() {
+    super.initState();
+    currentCode = widget.verfyCode; // Sayfa açıldığında gelen kodu al
+  }
+
   Future<void> _verifyCode() async {
-    if (_isLoading || _codeController.text.length != 6) return;
-    setState(() => _isLoading = true);
-    final value = await register(
+    setState(() {
+      _isLoading = true;
+    });
+
+    // Kullanıcının girdiği kod ile mevcut kod eşleşiyor mu?
+    if (_codeController.text != currentCode) {
+      setState(() {
+        _isLoading = false;
+      });
+
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text("Hatalı kod girdiniz!"),
+          backgroundColor: Colors.red,
+        ),
+      );
+      return; // İşlemi durdur
+    }
+
+    // Eğer kod doğruysa, kayıt işlemini başlat
+    var value = await register(
       widget.email,
       widget.password,
       "${widget.username} ${widget.surname}",
-      _codeController.text,
     );
-    if (!mounted) return;
-    setState(() => _isLoading = false);
+
+    setState(() {
+      _isLoading = false;
+    });
 
     if (value == 200) {
       ScaffoldMessenger.of(context).showSnackBar(
@@ -55,7 +84,7 @@ class _VerifyCodeState extends State<VerifyCode> {
     } else {
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(
-          content: Text("Kayıt tamamlanamadı. Kodu ve geçerlilik süresini kontrol edin."),
+          content: Text("Kayıt başarısız! Bağlantı hatası olabilir."),
           backgroundColor: Colors.red,
         ),
       );
@@ -63,15 +92,35 @@ class _VerifyCodeState extends State<VerifyCode> {
   }
 
   Future<void> _resendCode() async {
-    if (_isLoading) return;
-    setState(() => _isLoading = true);
-    final sent = await sendCode(widget.email);
-    if (!mounted) return;
-    setState(() => _isLoading = false);
-    if (sent) _codeController.clear();
-    ScaffoldMessenger.of(context).showSnackBar(SnackBar(
-      content: Text(sent ? "Yeni kod gönderildi." : "Bir dakika sonra tekrar deneyin."),
-    ));
+    setState(() {
+      _isLoading = true;
+    });
+
+    try {
+      String? newCode = await sendCode(widget.email); // Yeni kodu al
+      setState(() {
+        _isLoading = false;
+        currentCode = newCode.toString(); // Gelen yeni kodu güncelle
+      });
+
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text("Yeni doğrulama kodu gönderildi!"),
+          backgroundColor: Colors.blue,
+        ),
+      );
+    } catch (e) {
+      setState(() {
+        _isLoading = false;
+      });
+
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text("Kod gönderilemedi, tekrar deneyin!"),
+          backgroundColor: Colors.red,
+        ),
+      );
+    }
   }
 
   @override

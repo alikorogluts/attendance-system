@@ -1,11 +1,13 @@
 import 'dart:convert';
-
+import 'dart:io';
+import 'package:firebase_messaging/firebase_messaging.dart';
 import 'package:flutter/material.dart';
-import 'package:yoklama_mobil/Services/api.dart';
+import 'package:http/io_client.dart';
 import 'package:yoklama_mobil/Screen/Teacher/TeacherMainScreen.dart';
 import 'package:yoklama_mobil/Screen/Student/StudentMainScreen.dart';
 
 import 'package:shared_preferences/shared_preferences.dart';
+import 'package:yoklama_mobil/connection/connectionstring.dart';
 
 Future<void> _saveSession(String email, String role, String username) async {
   SharedPreferences prefs = await SharedPreferences.getInstance();
@@ -15,14 +17,24 @@ Future<void> _saveSession(String email, String role, String username) async {
 }
 
 Future<bool> login(BuildContext context, String email, String password) async {
+  final HttpClient client = HttpClient();
+  String? token = await FirebaseMessaging.instance.getToken();
 
-  final url = Uri.parse('$apiBase/api/Acount/Login');
+  client.badCertificateCallback =
+      (X509Certificate cert, String host, int port) => true;
 
+  final ioClient = IOClient(client);
+  var connection = Connection();
+
+  final url = Uri.parse('${connection.url}/api/Account/Login');
   try {
-    final response = await apiClient.post(
+    final response = await ioClient.post(
       url,
-      headers: {'Content-Type': 'application/json'},
-      body: jsonEncode({'email': email, 'password': password}),
+      headers: {
+        'Content-Type': 'application/json',
+        'X-API-KEY': '${connection.key}',
+      },
+      body: jsonEncode({'email': email, 'password': password, 'token': token}),
     );
 
     if (response.statusCode == 200) {
@@ -33,8 +45,7 @@ Future<bool> login(BuildContext context, String email, String password) async {
         return false;
       }
 
-      await sessionStorage.write(key: tokenKey, value: data['token'] as String);
-      String sessionEmail = data['email'] as String;
+      String sessionEmail = email;
       String userRole = data["role"];
       String userName = data["username"];
 
@@ -57,7 +68,7 @@ Future<bool> login(BuildContext context, String email, String password) async {
       print('Kimlik bilgileri hatalı!');
       return false; // Hatalı giriş
     } else {
-      print('Hata: ${response.statusCode}');
+      print('Hata: ${response.statusCode}, ${response.body}');
       return false;
     }
   } catch (e) {

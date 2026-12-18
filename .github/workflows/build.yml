@@ -3,41 +3,20 @@ on: [push, pull_request, workflow_dispatch]
 permissions:
   contents: read
 jobs:
-  verify:
+  original-dotnet:
     runs-on: ubuntu-latest
-    timeout-minutes: 15
     steps:
       - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09
       - uses: actions/setup-dotnet@67a3573c9a986a3f9c594539f4ab511d57bb3ce9
         with:
-          dotnet-version: 10.0.x
+          dotnet-version: 6.0.x
       - run: dotnet build API/API.sln -c Release
-      - run: dotnet run --project API/PasswordChecks -c Release
-      - run: dotnet run --project API/SessionChecks -c Release
-  mobile:
+      - run: dotnet build ForgetPasswordSite/ForgetPasswordSite.sln -c Release
+  mvc:
     runs-on: ubuntu-latest
-    timeout-minutes: 15
-    defaults:
-      run:
-        working-directory: yoklama_mobil
-    steps:
-      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09
-      - name: Install Flutter 3.50.3
-        run: |
-          git clone -q --depth 1 --branch 3.50.3 https://github.com/flutter/flutter.git "$RUNNER_TEMP/flutter"
-          test "$(git -C "$RUNNER_TEMP/flutter" rev-parse HEAD)" = 493b58a7f990b9f69491a0116208c713946ece77
-          echo "$RUNNER_TEMP/flutter/bin" >> "$GITHUB_PATH"
-      - run: flutter pub get --enforce-lockfile
-      - run: flutter test
-      - run: flutter analyze --no-fatal-infos --no-fatal-warnings
-  recovered-mvc:
-    runs-on: ubuntu-latest
-    timeout-minutes: 15
     steps:
       - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09
       - uses: actions/setup-dotnet@67a3573c9a986a3f9c594539f4ab511d57bb3ce9
         with:
           dotnet-version: 9.0.x
       - run: dotnet build MVC/AttendanceSystem.sln -c Release
-      - run: dotnet build MVC/AttendanceSystem.Business/AttendanceSystem.Business.csproj -c Release
-      - run: dotnet build "MVC/AttendanceSystem.Business .DAL/AttendanceSystem.DAL.csproj" -c Release

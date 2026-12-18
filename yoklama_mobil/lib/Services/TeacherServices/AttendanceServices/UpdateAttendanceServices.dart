@@ -1,19 +1,27 @@
 import 'dart:convert';
-
-import 'package:yoklama_mobil/Services/api.dart';
+import 'dart:io';
+import 'package:http/io_client.dart';
+import 'package:yoklama_mobil/connection/connectionstring.dart';
 
 Future<Map<String, dynamic>?> updateAttendance(
   int attendanceId,
   int status,
   String explanation,
 ) async {
-
-  final url = Uri.parse('$apiBase/api/Teacher/UpdateAttendance');
+  final HttpClient client = HttpClient();
+  client.badCertificateCallback =
+      (X509Certificate cert, String host, int port) => true;
+  final ioClient = IOClient(client);
+  var connection = Connection();
+  final url = Uri.parse('${connection.url}/api/Teacher/UpdateAttendance');
 
   try {
-    final response = await apiClient.put(
+    final response = await ioClient.put(
       url,
-      headers: {'Content-Type': 'application/json'},
+      headers: {
+        'Content-Type': 'application/json',
+        'X-API-KEY': '${connection.key}',
+      },
       body: jsonEncode({
         'attendanceId': attendanceId,
         'status': status,
@@ -25,7 +33,7 @@ Future<Map<String, dynamic>?> updateAttendance(
       final data = jsonDecode(response.body);
       return data;
     } else {
-      print('Hata: ${response.statusCode}');
+      print('Hata: ${response.statusCode}, ${response.body}');
       return null;
     }
   } catch (e) {

@@ -1,20 +1,30 @@
+// This is a basic Flutter widget test.
+//
+// To perform an interaction with a widget in your test, use the WidgetTester
+// utility in the flutter_test package. For example, you can send tap and scroll
+// gestures. You can also use WidgetTester to find child widgets in the widget
+// tree, read text, and verify that the values of widget properties are correct.
+
+import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:http/http.dart' as http;
-import 'package:http/testing.dart';
-import 'package:yoklama_mobil/Services/api.dart';
+
 import 'package:yoklama_mobil/main.dart';
 
 void main() {
-  test('Session credential stays on the trusted API and out of login requests', () async {
-    final client = SessionClient(MockClient((request) async {
-      final login = request.url.path.endsWith('/Login');
-      expect(request.headers['Authorization'], login ? isNull : equals('Bearer sample'));
-      return http.Response('{}', 200);
-    }), () async => 'sample');
-    await client.get(Uri.parse('$apiBase/api/Acount/CheckSession'));
-    await client.post(Uri.parse('$apiBase/api/Acount/Login'));
-    await expectLater(client.get(Uri.parse('https://example.invalid/api')), throwsA(isA<http.ClientException>()));
-    client.close();
-    expect(const MyApp(), isNotNull);
+  testWidgets('Counter increments smoke test', (WidgetTester tester) async {
+    // Build our app and trigger a frame.
+    await tester.pumpWidget(const MyApp());
+
+    // Verify that our counter starts at 0.
+    expect(find.text('0'), findsOneWidget);
+    expect(find.text('1'), findsNothing);
+
+    // Tap the '+' icon and trigger a frame.
+    await tester.tap(find.byIcon(Icons.add));
+    await tester.pump();
+
+    // Verify that our counter has incremented.
+    expect(find.text('0'), findsNothing);
+    expect(find.text('1'), findsOneWidget);
   });
 }

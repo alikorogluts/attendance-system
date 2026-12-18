@@ -1,11 +1,10 @@
-import 'package:yoklama_mobil/Services/LoginServices/SessionServices.dart';
 import 'package:flutter/material.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:yoklama_mobil/Screen/Teacher/AttendanceScreen/AttendanceScreen.dart';
 import 'package:yoklama_mobil/Screen/Teacher/CreateLessonScreen/CreateLessonScreen.dart';
 import 'package:yoklama_mobil/Screen/Teacher/MyLessonScreen/MyLessonScreen.dart';
-import 'package:yoklama_mobil/Screen/Teacher/_partialScreen/ReportsScreen.dart';
-import 'package:yoklama_mobil/Screen/Login/LoginScreen.dart'; // LoginScreen'iniz olduğunu varsayıyoruz
+import 'package:yoklama_mobil/Screen/Login/LoginScreen.dart';
+import 'package:yoklama_mobil/Screen/Teacher/ReportsScreen/ReportsScreen%20.dart'; // LoginScreen'iniz olduğunu varsayıyoruz
 
 class MyApp extends StatelessWidget {
   @override
@@ -75,8 +74,10 @@ class _TeacherMainScreenState extends State<TeacherMainScreen> {
   }
 
   Future<void> _logout() async {
-    await logout();
-    if (!mounted) return;
+    final SharedPreferences prefs = await SharedPreferences.getInstance();
+    await prefs.remove("user_mail");
+    await prefs.remove("user_role");
+    await prefs.remove("user_name");
     // Login ekranına yönlendiriyoruz (LoginScreen tanımlı olmalı)
     Navigator.pushReplacement(
       context,

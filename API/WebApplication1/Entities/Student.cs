@@ -1,4 +1,4 @@
-﻿using System.Collections.Generic;
+using System.Collections.Generic;
 using System.ComponentModel.DataAnnotations;
 using System.ComponentModel.DataAnnotations.Schema;
 
@@ -21,9 +21,9 @@ namespace WepApi.Entities
 
         [Required]
         [DataType(DataType.Password)]
-        [Newtonsoft.Json.JsonIgnore]
-        [System.Text.Json.Serialization.JsonIgnore]
         public string Password { get; set; } = string.Empty;
+        public string? ForgetPasswordCode { get; set; }
+        public DateTime ForgetPasswordCodeDate { get; set; }
 
         //[NotMapped]
         //[DataType(DataType.Password)]

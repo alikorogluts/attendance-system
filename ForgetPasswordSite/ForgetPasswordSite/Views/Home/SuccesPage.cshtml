@@ -1,0 +1,275 @@
+﻿@{
+    Layout = null;
+}
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Şifre Başarıyla Güncellendi</title>
+    <style>
+        :root {
+            --success-green: #00C853;
+            --success-gradient: linear-gradient(135deg, #00C853 0%, #B2FF59 100%);
+            --text-dark: #1A237E;
+            --accent-gold: #FFD600;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Inter', system-ui, sans-serif;
+        }
+
+        body {
+            background: linear-gradient(135deg, #E8F5E9 0%, #F1F8E9 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+            overflow: hidden;
+        }
+
+        .success-container {
+            background: rgba(255, 255, 255, 0.95);
+            padding: 50px;
+            border-radius: 25px;
+            box-shadow: 0 25px 50px rgba(0, 200, 83, 0.15);
+            max-width: 640px;
+            width: 100%;
+            text-align: center;
+            position: relative;
+            backdrop-filter: blur(12px);
+            animation: slideUp 0.8s cubic-bezier(0.23, 1, 0.32, 1);
+            border: 1px solid rgba(0, 200, 83, 0.1);
+        }
+
+            .success-container::before {
+                content: '';
+                position: absolute;
+                top: -2px;
+                left: -2px;
+                right: -2px;
+                bottom: -2px;
+                background: var(--success-gradient);
+                z-index: -1;
+                border-radius: 27px;
+                animation: borderGlow 3s ease-in-out infinite;
+            }
+
+        .checkmark-wrapper {
+            position: relative;
+            width: 140px;
+            height: 140px;
+            margin: 0 auto 30px;
+        }
+
+        .checkmark-circle {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            border-radius: 50%;
+            background: var(--success-green);
+            animation: scalePulse 2s ease-out infinite;
+        }
+
+        .checkmark {
+            position: relative;
+            width: 100%;
+            height: 100%;
+            
+        }
+
+        .checkmark__path {
+            stroke-dasharray: 100;
+            stroke-dashoffset: 100;
+            animation: drawCheck 1s ease-out forwards 0.5s;
+            stroke: white;
+            stroke-width: 6;
+            fill: none;
+        }
+
+        h1 {
+            font-size: 2.5rem;
+            margin-bottom: 1.5rem;
+            background: var(--success-gradient);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            letter-spacing: -0.5px;
+        }
+
+        .success-message {
+            color: #424242;
+            font-size: 1.1rem;
+            line-height: 1.6;
+            margin: 2rem 0;
+            position: relative;
+            padding: 0 2rem;
+        }
+
+        .countdown {
+            font-weight: 600;
+            color: var(--text-dark);
+            font-size: 1.2rem;
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+            padding: 0.8rem 1.5rem;
+            border-radius: 50px;
+            background: rgba(0, 200, 83, 0.1);
+        }
+
+        .confetti {
+            position: absolute;
+            width: 12px;
+            height: 12px;
+            background: var(--success-green);
+            animation: confettiFall 2.5s cubic-bezier(0.25, 0.46, 0.45, 0.94) infinite, confettiRotate 2.5s linear infinite;
+            opacity: 0;
+        }
+
+        @@keyframes slideUp {
+            from {
+                transform: translateY(30px);
+                opacity: 0;
+            }
+
+            to {
+                transform: translateY(0);
+                opacity: 1;
+            }
+        }
+
+        @@keyframes borderGlow {
+            0%, 100% {
+                opacity: 0.15;
+            }
+
+            50% {
+                opacity: 0.3;
+            }
+        }
+
+        @@keyframes scalePulse {
+            0%, 100% {
+                transform: scale(1);
+            }
+
+            50% {
+                transform: scale(1.05);
+            }
+        }
+
+        @@keyframes drawCheck {
+            to {
+                stroke-dashoffset: 0;
+            }
+        }
+
+        @@keyframes confettiFall {
+            0% {
+                transform: translateY(-100vh) rotate(0deg);
+                opacity: 1;
+            }
+
+            100% {
+                transform: translateY(100vh) rotate(1440deg);
+                opacity: 0;
+            }
+        }
+
+        @@keyframes confettiRotate {
+            to {
+                transform: rotate(360deg);
+            }
+        }
+
+        @@media (max-width: 640px) {
+            .success-container {
+                padding: 2rem;
+                margin: 1rem;
+            }
+
+            h1 {
+                font-size: 2rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Dynamic Confetti -->
+    <div id="confetti-container"></div>
+
+    <div class="success-container">
+        <div class="checkmark-wrapper">
+            <div class="checkmark-circle"></div>
+            <svg class="checkmark" viewBox="0 0 52 52">
+                <path class="checkmark__path" d="M14.1 27.2l7.1 7.2 16.7-16.8" />
+            </svg>
+        </div>
+
+        <h1>Şifreniz Başarıyla Güncellendi!</h1>
+        <p class="success-message">
+            Hesap güvenliğiniz başarıyla sağlandı. Artık yeni şifrenizle
+            <span class="highlight">güvenli bir şekilde</span> giriş yapabilirsiniz.
+        </p>
+
+        @* <div class="countdown">
+            <span id="countdown">5</span> saniye içinde yönlendiriliyorsunuz...
+        </div> *@
+    </div>
+
+    <script>
+        // Enhanced Confetti System
+        class ConfettiSystem {
+            constructor() {
+                this.container = document.getElementById('confetti-container');
+                this.colors = ['#00C853', '#B2FF59', '#FFD600', '#FF6D00', '#D500F9'];
+                this.maxParticles = 80;
+                this.createParticles();
+            }
+
+            createParticles() {
+                for (let i = 0; i < this.maxParticles; i++) {
+                    const confetti = document.createElement('div');
+                    confetti.className = 'confetti';
+                    confetti.style.left = `${Math.random() * 100}%`;
+                    confetti.style.animationDelay = `${Math.random() * 2}s`;
+                    confetti.style.backgroundColor = this.colors[Math.floor(Math.random() * this.colors.length)];
+                    confetti.style.setProperty('--x-offset', `${Math.random() * 200 - 100}px`);
+                    this.container.appendChild(confetti);
+                }
+            }
+        }
+
+        // Countdown System
+        // class CountdownSystem {
+        //     constructor() {
+        //         this.seconds = 5;
+        //         this.element = document.getElementById('countdown');
+        //         this.startCountdown();
+        //     }
+
+        //     startCountdown() {
+        //         const interval = setInterval(() => {
+        //             this.seconds--;
+        //             this.element.textContent = this.seconds;
+
+        //             if(this.seconds <= 0) {
+        //                 clearInterval(interval);
+        //                 window.location.href = '/login';
+        //             }
+        //         }, 1000);
+        //     }
+        // }
+
+        // Initialize Systems
+        document.addEventListener('DOMContentLoaded', () => {
+            new ConfettiSystem();
+            //new CountdownSystem();
+        });
+    </script>
+</body>
+</html>

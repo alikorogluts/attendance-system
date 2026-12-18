@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
+import 'package:yoklama_mobil/Screen/Login/ForgotPasswordScreen.dart';
 import 'dart:ui';
-import 'ForgotPasswordScreen.dart';
 
 import 'package:yoklama_mobil/Screen/Login/RegisterScreen.dart';
 import 'package:yoklama_mobil/Services/LoginServices/LoginServices.dart';
@@ -197,11 +197,6 @@ class _LoginScreenState extends State<LoginScreen> {
                     ),
                     const SizedBox(height: 15),
 
-                    TextButton(
-                      onPressed: () => Navigator.push(context, MaterialPageRoute(
-                        builder: (_) => const ForgotPasswordScreen())),
-                      child: const Text('Şifremi unuttum'),
-                    ),
                     // Kayıt Ol Butonu
                     TextButton(
                       onPressed:
@@ -214,6 +209,24 @@ class _LoginScreenState extends State<LoginScreen> {
 
                       child: Text(
                         'Hesabınız yok mu? KAYIT OL',
+                        style: TextStyle(
+                          color: Colors.white.withOpacity(0.9),
+                          fontWeight: FontWeight.w500,
+                        ),
+                      ),
+                    ),
+                    TextButton(
+                      onPressed:
+                          () => Navigator.push(
+                            context,
+                            MaterialPageRoute(
+                              builder:
+                                  (context) =>
+                                      const ForgotPasswordScreen(), // Şifre sıfırlama ekranına yönlendirme
+                            ),
+                          ),
+                      child: Text(
+                        'Şifremi Unuttum',
                         style: TextStyle(
                           color: Colors.white.withOpacity(0.9),
                           fontWeight: FontWeight.w500,

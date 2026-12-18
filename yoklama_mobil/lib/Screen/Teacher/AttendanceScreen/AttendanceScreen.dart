@@ -5,7 +5,7 @@ import 'package:intl/intl.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 // Model ve servis importlarını unutmayın:
-import 'package:yoklama_mobil/Models/GetAttendanceListModel.dart'
+import 'package:yoklama_mobil/Models/TeacherModel/GetAttendanceListModel.dart'
     as GetAttendaceList;
 import 'package:yoklama_mobil/Screen/Teacher/AttendanceScreen/EditAttendanceScreen.dart';
 import 'package:yoklama_mobil/Services/TeacherServices/AttendanceServices/GetAttendanceListServices.dart';
@@ -64,42 +64,51 @@ class _AttendanceScreenState extends State<AttendanceScreen> {
           primary: Colors.blueGrey,
           secondary: Colors.cyanAccent,
         ),
-        cardTheme: CardThemeData(
+        cardTheme: CardTheme(
           shape: RoundedRectangleBorder(
             borderRadius: BorderRadius.circular(16),
           ),
         ),
       ),
       child: Scaffold(
-        body: FutureBuilder<List<GetAttendaceList.Lesson>>(
-          future: _fetchLessons(),
-          builder: (context, snapshot) {
-            if (snapshot.connectionState == ConnectionState.waiting) {
-              return const Center(child: CircularProgressIndicator());
-            } else if (snapshot.hasError) {
-              return Center(child: Text("Hata: ${snapshot.error}"));
-            } else if (snapshot.hasData) {
-              final lessons = snapshot.data!;
-              if (lessons.isEmpty) {
+        body: RefreshIndicator(
+          onRefresh: _refreshLessons, // Yenileme işlemini tetikleyen metot
+          child: FutureBuilder<List<GetAttendaceList.Lesson>>(
+            future: _fetchLessons(),
+            builder: (context, snapshot) {
+              if (snapshot.connectionState == ConnectionState.waiting) {
+                return const Center(child: CircularProgressIndicator());
+              } else if (snapshot.hasError) {
+                return Center(child: Text("Hata: ${snapshot.error}"));
+              } else if (snapshot.hasData) {
+                final lessons = snapshot.data!;
+                if (lessons.isEmpty) {
+                  return const Center(child: Text("Henüz veri yok."));
+                }
+                return ListView.separated(
+                  padding: const EdgeInsets.all(16),
+                  itemCount: lessons.length,
+                  separatorBuilder:
+                      (context, index) => const SizedBox(height: 12),
+                  itemBuilder: (context, index) {
+                    final lesson = lessons[index];
+                    return _buildLessonCard(lesson, colors);
+                  },
+                );
+              } else {
                 return const Center(child: Text("Henüz veri yok."));
               }
-              return ListView.separated(
-                padding: const EdgeInsets.all(16),
-                itemCount: lessons.length,
-                separatorBuilder:
-                    (context, index) => const SizedBox(height: 12),
-                itemBuilder: (context, index) {
-                  final lesson = lessons[index];
-                  return _buildLessonCard(lesson, colors);
-                },
-              );
-            } else {
-              return const Center(child: Text("Henüz veri yok."));
-            }
-          },
+            },
+          ),
         ),
       ),
     );
+  }
+
+  // Refresh işlemini gerçekleştiren metot
+  Future<void> _refreshLessons() async {
+    await Future.delayed(const Duration(seconds: 1)); // Sahte bir gecikme
+    await _fetchLessons(); // Yoklama listesini yeniden yükleme
   }
 
   Widget _buildLessonCard(GetAttendaceList.Lesson lesson, ColorScheme colors) {

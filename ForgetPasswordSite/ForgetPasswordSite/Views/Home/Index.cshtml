@@ -1,0 +1,26 @@
+﻿@{
+    ViewData["Title"] = "Şifre Değiştir";
+}
+
+<div class="centered-container">
+    <form class="password-form" id="changePasswordForm" asp-controller="Home" asp-action="ResetPassword">
+        <h2 class="text-center mb-4">Şifre Değiştir</h2>
+        <input type="hidden" name="code" value="@TempData["Code"]">
+        <div class="mb-3">
+            <label for="newPassword" class="form-label">Yeni Şifre</label>
+            <input type="password" id="newPassword" name="newPassword" class="form-control" required minlength="6" maxlength="20">
+            <div id="newPasswordDesc" class="form-text">6-20 karakter uzunluğunda olmalıdır.</div>
+        </div>
+
+        <div class="mb-3">
+            <label for="confirmPassword" class="form-label">Yeni Şifre Tekrar</label>
+            <input type="password" id="confirmPassword" name="confirmPassword" class="form-control" required>
+            <div id="confirmPasswordDesc" class="form-text">Yeni şifrenizi tekrar girin.</div>
+        </div>
+
+        <div id="validationMessage" class="text-danger mb-3" style="display:none;"></div>
+
+        <button type="submit" class="btn btn-primary w-100">Değiştir</button>
+    </form>
+</div>
+

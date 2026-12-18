@@ -1,66 +1,115 @@
-using Microsoft.AspNetCore.Authorization;
+﻿using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
-using Microsoft.AspNetCore.RateLimiting;
 using Microsoft.EntityFrameworkCore;
-using System.Security.Claims;
 using WepApi.Context;
+using WepApi.Dto.StudentDtos;
 using WepApi.Entities;
 
-namespace WepApi.Controllers;
-
-[ApiController, Route("api/[controller]"), Authorize(Roles = "Student")]
-public sealed class StudentController(ApplicationDbContext db) : ControllerBase
+namespace WepApi.Controllers
 {
-    private int StudentId => int.Parse(User.FindFirstValue(ClaimTypes.NameIdentifier)!);
-
-    [HttpGet("GetMyLesson")]
-    public async Task<IActionResult> GetMyLesson(CancellationToken token)
+    [Route("api/[controller]")]
+    [ApiController]
+    public class StudentController : ControllerBase
     {
-        var lessons = await db.StudentLessons.AsNoTracking()
-            .Where(x => x.StudentId == StudentId).OrderBy(x => x.Lesson.Name)
-            .Select(x => new { StudentLessonId = x.Id, x.Lesson.Name, x.Lesson.TotalWeeks,
-                x.Lesson.MaxAbsence, x.AbsenceCount })
-            .ToListAsync(token);
-        return Ok(lessons);
-    }
+        private readonly ApplicationDbContext _context;
 
-    public record Enrollment(string UniqueCode);
+        public StudentController(ApplicationDbContext context)
+        {
+            _context = context;
+        }
 
-    [HttpPost("RegisterLesson"), EnableRateLimiting("account")]
-    public async Task<IActionResult> RegisterLesson(Enrollment input, CancellationToken token)
-    {
-        var code = input.UniqueCode?.Trim().ToUpperInvariant();
-        if (string.IsNullOrEmpty(code) || code.Length > 16) return BadRequest();
-        // Hold the membership check and insert together on SQL Server.
-        await using var transaction = db.Database.IsRelational()
-            ? await db.Database.BeginTransactionAsync(System.Data.IsolationLevel.Serializable, token)
-            : null;
-        var matches = await db.Lessons.Where(x => x.UniqueCode == code)
-            .Select(x => x.LessonId).Take(2).ToListAsync(token);
-        if (matches.Count != 1) return NotFound();
-        var lessonId = matches[0];
-        if (await db.StudentLessons.AnyAsync(x => x.StudentId == StudentId && x.LessonId == lessonId, token))
-            return Conflict();
-        var enrollment = new StudentLesson { StudentId = StudentId, LessonId = lessonId };
-        db.StudentLessons.Add(enrollment);
-        await db.SaveChangesAsync(token);
-        if (transaction != null) await transaction.CommitAsync(token);
-        return Ok(new { StudentLessonId = enrollment.Id });
-    }
+        [HttpGet("GetMyLesson")]
+        public IActionResult GetMyLesson(int studentId)
+        {
+            var lessons = _context.StudentLessons
+                .Include(sl => sl.Lesson)
+                .ThenInclude(sl => sl.StudentLessons)                
+                .Where(sl => sl.StudentId == studentId)
+                .Select(sl => new RegisterLessonDto
+                {                    
+                    StudentLessonId = sl.Id,
+                    Name = sl.Lesson.Name,
+                    TotalWeeks = sl.Lesson.TotalWeeks,
+                    CompletedWeeks = sl.Lesson.CompletedWeeks,
+                    MaxAbsence = sl.Lesson.MaxAbsence,
+                    AbsenceCount = sl.AbsenceCount
+                })
+                .ToList();
 
-    [HttpGet("GetStudentMyLessonDetails")]
-    public async Task<IActionResult> Details(int studentLessonId, CancellationToken token)
-    {
-        var result = await db.StudentLessons.AsNoTracking()
-            .Where(x => x.Id == studentLessonId && x.StudentId == StudentId)
-            .Select(x => new {
-                Rows = x.Attendances.Where(a => !a.IsDeleted && a.StudentId == StudentId)
-                    .OrderByDescending(a => a.SessionDate).ThenBy(a => a.StartTime)
-                    .Select(a => new { a.SessionDate, a.LessonPeriod, a.StartTime, a.EndTime,
-                        a.Status, a.Explanation }).ToList()
-            }).SingleOrDefaultAsync(token);
-        if (result == null) return NotFound();
-        return Ok(result.Rows.Select(a => new { a.SessionDate, a.LessonPeriod, a.StartTime,
-            a.EndTime, Status = a.Status.ToString(), a.Explanation }));
+            return Ok(lessons);
+        }
+
+        [HttpPost("RegisterLesson")]
+        public async Task<IActionResult> RegisterLesson([FromBody] RegisterLessonRequestDto data)
+        {
+            if (data == null || string.IsNullOrEmpty(data.uniqueCode))
+            {
+                return BadRequest("Geçersiz giriş verileri.");
+            }
+
+            var lesson = await _context.Lessons
+                .FirstOrDefaultAsync(l => l.UniqueCode == data.uniqueCode);
+
+            if (lesson == null)
+            {
+                return NotFound("Ders bulunamadı.");
+            }
+
+            // Öğrencinin zaten kayıtlı olup olmadığını kontrol et
+            var isAlreadyEnrolled = await _context.StudentLessons
+                .AnyAsync(sl => sl.StudentId == data.studentId && sl.LessonId == lesson.LessonId);
+
+            if (isAlreadyEnrolled)
+            {
+                return Conflict("Öğrenci zaten bu derse kayıtlı.");
+            }
+
+            var enrollment = new StudentLesson
+            {
+                StudentId = data.studentId,
+                LessonId = lesson.LessonId,
+                AbsenceCount = 0
+            };
+
+            _context.StudentLessons.Add(enrollment);
+            await _context.SaveChangesAsync();
+
+            return Ok(new
+            {
+                success = true,
+                message = "Ders kaydı başarılı."
+            });
+
+        }
+
+        [HttpGet("GetStudentMyLessonDetails")]
+        public async Task<IActionResult> GetStudentMyLessonDetails([FromQuery] GetStudentMyLessonDetailsRequestDto data)
+        {
+            if (data == null || data.StudentLessonId == 0)
+            {
+                return BadRequest("Geçersiz parametreler.");
+            }
+
+            var attendances = await _context.Attendances
+                .Where(x => x.StudentLessonId == data.StudentLessonId) // Belirtilen StudentLessonId'ye ait tüm kayıtları çek
+                .ToListAsync();
+
+            if (attendances == null || !attendances.Any())
+            {
+                return NotFound("Derse ait yoklama kaydı bulunamadı.");
+            }
+
+            var sendDataList = attendances.Select(attendance => new GetStudentMyLessonDetailsDto
+            {
+                sessionDate = attendance.SessionDate,
+                lessonPeriod = attendance.LessonPeriod,
+                startTime = attendance.StartTime,
+                endTime = attendance.EndTime,
+                status = attendance.Status.ToString(),
+                explanation = attendance.Explanation
+            }).ToList();
+
+            return Ok(sendDataList); // Tüm yoklama kayıtlarını JSON formatında döndür
+        }
     }
 }

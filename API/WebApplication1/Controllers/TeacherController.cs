@@ -7,35 +7,36 @@ using WepApi.Context;
 using WepApi.Dto.TeacherDtos;
 using WepApi.Entities;
 using WepApi.Services;
+using WepApi.Services.FirebaseNotification;
 using static WepApi.Dto.TeacherDtos.GetAttendancesByTeacher;
 
 namespace WepApi.Controllers
 {
     [Route("api/[controller]")]
     [ApiController]
-    [Microsoft.AspNetCore.Authorization.Authorize(Roles = "Teacher")]
     public class TeacherController : ControllerBase
     {
-        private int OwnerId => int.Parse(User.FindFirst(System.Security.Claims.ClaimTypes.NameIdentifier)!.Value);
         private readonly TeacherServices _teacherServices;
         private readonly ApplicationDbContext _context;
+        private readonly FirebaseNotificationService _firebaseNotificationService;
 
-        public TeacherController(ApplicationDbContext context, TeacherServices teacherServices)
+        public TeacherController(ApplicationDbContext context, TeacherServices teacherServices, FirebaseNotificationService firebaseNotificationService)
         {
             _context = context;
             _teacherServices = teacherServices;
+            _firebaseNotificationService = firebaseNotificationService;
         }
 
         [HttpPost("CreateLesson")]
         public IActionResult CreateLesson([FromBody] CreateLessonRequestDto data)
         {
-            var teacher = _context.Teachers.FirstOrDefault(t => t.TeacherId == OwnerId);
+            var teacher = _teacherServices.GetTeacher(data.email.ToString());
             if (teacher == null)
             {
                 return BadRequest(new { mesage = "Öğretim görevlisi bulunamadı." });
             }
             Lesson model = new Lesson();
-            model.UniqueCode= _teacherServices.GenerateUnicCode();
+            model.UniqueCode = _teacherServices.GenerateUnicCode();
             model.TeacherId = teacher.TeacherId;
             model.Name = data.lessonName;
             model.TotalWeeks = data.totalWeeks;
@@ -49,11 +50,11 @@ namespace WepApi.Controllers
                 _context.Lessons.Add(model);
                 _context.SaveChanges();
 
-                return Ok(new {mesage ="Ders Başarı ile Oluşturuldu" });
+                return Ok(new { mesage = "Ders Başarı ile Oluşturuldu" });
             }
-            catch (Exception)
+            catch (Exception ex)
             {
-                return BadRequest(new { mesage = "Ders oluşturulamadı." });
+                return BadRequest(new { mesage = $"Ders oluşturulmadı hata kodu ={ex.Message} " });
             }
 
         }
@@ -66,7 +67,7 @@ namespace WepApi.Controllers
             }
 
             // Öğretim görevlisini email ile al
-            var teacher = _context.Teachers.FirstOrDefault(t => t.TeacherId == OwnerId);
+            var teacher = _teacherServices.GetTeacher(data.email);
             if (teacher == null)
             {
                 return NotFound(new { message = "Öğretim görevlisi bulunamadı." });
@@ -101,7 +102,7 @@ namespace WepApi.Controllers
         public IActionResult GetLessonStudentList([FromQuery] GetLessonStudentListRequestDto data)
         {
             var studentList = _context.StudentLessons
-                .Where(StudentLesson => StudentLesson.LessonId == data.LessonId && StudentLesson.Lesson.TeacherId == OwnerId)
+                .Where(StudentLesson => StudentLesson.LessonId == data.LessonId)
                 .Select(l => new
                 {
                     l.Id,
@@ -110,7 +111,7 @@ namespace WepApi.Controllers
                     l.AbsenceCount
                 })
                 .ToList();
-            
+
 
 
             if (studentList == null) return BadRequest("Ders bulunamadı");
@@ -123,12 +124,12 @@ namespace WepApi.Controllers
         {
             try
             {
-                
+
 
                 var studentLesson = _context.StudentLessons
                     .Include(sl => sl.Lesson)
                     .Include(sl => sl.Attendances) // Öğrencinin yoklamalarını da dahil ettik
-                    .FirstOrDefault(sl => sl.Id == studentLessonId && sl.Lesson.TeacherId == OwnerId);
+                    .FirstOrDefault(sl => sl.Id == studentLessonId);
 
                 if (studentLesson == null)
                     return BadRequest(new { success = false, message = "Öğrenci bulunamadı." });
@@ -142,17 +143,17 @@ namespace WepApi.Controllers
 
                 // Güncellenmiş öğrenci sayısını hesaplıyoruz
 
-                return Ok(new { success = true,message="Silme işlemi başarılı"});
+                return Ok(new { success = true, message = "Silme işlemi başarılı" });
             }
-            catch (Exception)
+            catch (Exception ex)
             {
-                return BadRequest(new { success = false, message = "İşlem tamamlanamadı." });
+                return BadRequest(new { success = false, message = ex.Message });
             }
         }
 
 
         [HttpPost("SaveAttendance")]
-        public IActionResult SaveAttendance([FromBody] SaveAttendanceDto model)
+        public async Task<IActionResult> SaveAttendanceAsync([FromBody] SaveAttendanceDto model)
         {
             if (model == null)
                 return BadRequest(new { success = false, message = "Geçersiz veri formatı!" });
@@ -168,11 +169,11 @@ namespace WepApi.Controllers
 
             var lesson = _context.Lessons
                 .Include(l => l.StudentLessons)
-                .FirstOrDefault(l => l.LessonId == model.LessonId && l.TeacherId == OwnerId);
+                .FirstOrDefault(l => l.LessonId == model.LessonId);
 
             if (lesson?.StudentLessons == null || !lesson.StudentLessons.Any())
                 return NotFound(new { success = false, message = "Ders veya öğrenci kayıtları bulunamadı!" });
-
+            TimeSpan normalizedEndTime = default;
             foreach (var item in model.Attendances)
             {
                 if (item.Status == AttendanceStatus.Excused && string.IsNullOrWhiteSpace(item.Explanation))
@@ -197,7 +198,7 @@ namespace WepApi.Controllers
                 }
 
                 var rawEndTime = startTime.Add(TimeSpan.FromMinutes(45 * model.LessonPeriod));
-                var normalizedEndTime = TimeSpan.FromSeconds(rawEndTime.TotalSeconds % (24 * 60 * 60));
+                 normalizedEndTime = TimeSpan.FromSeconds(rawEndTime.TotalSeconds % (24 * 60 * 60));
 
                 var attendance = new Attendance
                 {
@@ -218,28 +219,58 @@ namespace WepApi.Controllers
                 }
 
                 _context.Attendances.Add(attendance);
+
             }
 
             try
             {
                 _context.SaveChanges();
             }
-            catch (DbUpdateException)
+            catch (DbUpdateException dbEx)
             {
                 return StatusCode(500, new
                 {
                     success = false,
-                    message = "Yoklama kaydedilemedi."
+                    message = "Veritabanı hatası: " + dbEx.InnerException?.Message
                 });
             }
-            catch (Exception)
+            catch (Exception ex)
             {
                 return StatusCode(500, new
                 {
                     success = false,
-                    message = "İşlem tamamlanamadı."
+                    message = "Beklenmeyen hata: " + ex.Message
                 });
             }
+            foreach (var item in model.Attendances)
+            {
+                if (item.Status == AttendanceStatus.Absent)
+                {
+                    var student = _context.Students.FirstOrDefault(x => x.StudentId == item.StudentId);
+                    if (student != null)
+                    {
+                        var tokens = _context.StudentFCMTokens
+                            .Where(t => t.StudentId == student.StudentId)
+                            .Select(t => t.Token)
+                            .ToList();
+                        string lessonName = _context.Lessons
+                            .Where(l => l.LessonId == model.LessonId)
+                            .Select(l => l.Name)
+                            .FirstOrDefault();
+
+                        foreach (var token in tokens)
+                        {
+                            var result = await _firebaseNotificationService.SendNotificationAsync(
+                                token,
+                                $"Yoklama Bilgilendirmesi - {lessonName}",
+                                $"Sayın Öğrenci, {model.StartTime} - {normalizedEndTime} saatleri arasında gerçekleştirilen \"{lessonName}\" dersine katılım sağlamadığınız için yoklama kaydınız \"Yok\" olarak sisteme işlenmiştir."
+                            );
+
+                        }
+                    }
+                }
+            }
+
 
             return Ok(new
             {
@@ -255,7 +286,8 @@ namespace WepApi.Controllers
         [HttpGet("GetAttendancesByTeacher/{teacherEmail}")]
         public IActionResult GetAttendancesByTeacher(string teacherEmail)
         {
-            var teacherId = OwnerId;
+            var teacher = _context.Teachers.FirstOrDefault(t => t.Email == teacherEmail);
+            var teacherId = teacher.TeacherId;
             var lessons = _context.Lessons
                 .Where(l => l.TeacherId == teacherId)
                 .Include(l => l.StudentLessons)
@@ -303,11 +335,13 @@ namespace WepApi.Controllers
 
 
         [HttpPut("UpdateAttendance")]
-        public IActionResult UpdateAttendance([FromBody] UpdateAttendanceDto model)
+        public async Task<IActionResult> UpdateAttendance([FromBody] UpdateAttendanceDto model)
         {
             var attendance = _context.Attendances
                 .Include(a => a.StudentLesson)
-                .FirstOrDefault(a => a.AttendanceId == model.AttendanceId && a.StudentLesson.Lesson.TeacherId == OwnerId);
+                    .ThenInclude(sl => sl.Student)
+                .Include(a => a.StudentLesson.Lesson)
+                .FirstOrDefault(a => a.AttendanceId == model.AttendanceId);
 
             if (attendance == null)
             {
@@ -324,7 +358,6 @@ namespace WepApi.Controllers
                 return BadRequest(new { success = false, message = "Geçersiz durum!" });
             }
 
-            // Eğer gelen durum, database'deki mevcut durumla aynı ise hiçbir işlem yapmadan döndür.
             if (attendance.Status == newStatus)
             {
                 return Ok(new { success = true, message = "Güncelleme yapılmadı, çünkü durum değişmedi." });
@@ -344,10 +377,46 @@ namespace WepApi.Controllers
             attendance.Status = newStatus;
             attendance.Explanation = newStatus == AttendanceStatus.Excused ? model.Explanation : null;
 
-            _context.SaveChanges();
+            try
+            {
+                _context.SaveChanges();
+            }
+            catch (Exception ex)
+            {
+                return StatusCode(500, new { success = false, message = "Güncelleme sırasında hata oluştu: " + ex.Message });
+            }
 
-            return Ok(new { success = true, message = "İşlem Başarılı" });
+            var student = attendance.StudentLesson.Student;
+            var lesson = attendance.StudentLesson.Lesson;
+            var tokens = _context.StudentFCMTokens
+                .Where(t => t.StudentId == student.StudentId)
+                .Select(t => t.Token)
+                .ToList();
+
+            var tarih = attendance.SessionDate.ToString("dd.MM.yyyy");
+            var saatAraligi = $"{attendance.StartTime:hh\\:mm} - {attendance.EndTime:hh\\:mm}";
+            var statusStr = newStatus switch
+            {
+                AttendanceStatus.Present => "Katıldı",
+                AttendanceStatus.Absent => "Yok",
+                AttendanceStatus.Excused => "Mazeretli",
+                _ => newStatus.ToString()
+            };
+
+            string fullName = $"{student.FullName}";
+
+            foreach (var token in tokens)
+            {
+                await _firebaseNotificationService.SendNotificationAsync(
+                    token,
+                    $"Yoklama Güncellemesi - {lesson.Name}",
+                    $"Sayın {fullName}, {tarih} tarihinde {saatAraligi} saatleri arasında gerçekleştirilen \"{lesson.Name}\" dersine ait yoklama durumunuz \"{statusStr}\" olarak güncellenmiştir."
+                );
+            }
+
+            return Ok(new { success = true, message = "İşlem başarılı ve bildirim gönderildi" });
         }
+
 
 
     }
@@ -360,4 +429,3 @@ namespace WepApi.Controllers
 
 
 }
-

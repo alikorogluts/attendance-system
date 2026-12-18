@@ -1,4 +1,4 @@
-import 'package:yoklama_mobil/Models/LessonModel.dart';
+import 'package:yoklama_mobil/Models/TeacherModel/LessonModel.dart';
 import 'package:yoklama_mobil/Screen/Teacher/MyLessonScreen/_TakeAttendanceScreen.dart';
 import 'package:yoklama_mobil/Screen/Teacher/MyLessonScreen/_StudentListScreen.dart';
 import 'package:yoklama_mobil/Services/TeacherServices/MyLessonServices/_GetLessonStudentListServices.dart';
@@ -61,20 +61,31 @@ class _MyLessonsScreenState extends State<MyLessonsScreen> {
     final colors = Theme.of(context).colorScheme;
 
     return Scaffold(
-      body: CustomScrollView(
-        slivers: [
-          SliverPadding(
-            padding: const EdgeInsets.all(16),
-            sliver: SliverList.separated(
-              itemCount: lessons.length,
-              separatorBuilder: (_, __) => const SizedBox(height: 16),
-              itemBuilder:
-                  (context, index) => _buildLessonCard(lessons[index], colors),
+      body: RefreshIndicator(
+        onRefresh: _refreshLessons, // Ekran yenileme işlemi
+        child: CustomScrollView(
+          slivers: [
+            SliverPadding(
+              padding: const EdgeInsets.all(16),
+              sliver: SliverList.separated(
+                itemCount: lessons.length,
+                separatorBuilder: (_, __) => const SizedBox(height: 16),
+                itemBuilder:
+                    (context, index) =>
+                        _buildLessonCard(lessons[index], colors),
+              ),
             ),
-          ),
-        ],
+          ],
+        ),
       ),
     );
+  }
+
+  // Refresh işlemini gerçekleştiren metot
+  Future<void> _refreshLessons() async {
+    // 1 saniye bekleterek sahte bir gecikme ekledik
+    await Future.delayed(const Duration(seconds: 1));
+    await _getLessons(userName ?? ''); // Ders listesini yeniden yükleyin
   }
 
   Widget _buildLessonCard(Lesson lesson, ColorScheme colors) {

@@ -1,25 +1,33 @@
 import 'dart:convert';
+import 'dart:io';
 
+import 'package:http/io_client.dart';
 
-import 'package:yoklama_mobil/Services/api.dart';
-
-import 'package:yoklama_mobil/Models/GetLessonStudentListModel.dart'
-    as GetLessonStudentList; // Alias for LessonModel
+import 'package:yoklama_mobil/Models/TeacherModel/GetLessonStudentListModel.dart'
+    as GetLessonStudentList;
+import 'package:yoklama_mobil/connection/connectionstring.dart'; // Alias for LessonModel
 
 Future<List<GetLessonStudentList.StudentLesson>> getLessonStudentList(
   int lessonId,
 ) async {
   // Using the alias for LessonModel
-
+  final HttpClient client = HttpClient();
+  client.badCertificateCallback =
+      (X509Certificate cert, String host, int port) => true;
+  final ioClient = IOClient(client);
+  var connection = Connection();
 
   final url = Uri.parse(
-    '$apiBase/api/Teacher/GetLessonStudentList?LessonId=$lessonId',
+    '${connection.url}/api/Teacher/GetLessonStudentList?LessonId=$lessonId',
   );
 
   try {
-    final response = await apiClient.get(
+    final response = await ioClient.get(
       url,
-      headers: {'Content-Type': 'application/json'},
+      headers: {
+        'Content-Type': 'application/json',
+        'X-API-KEY': '${connection.key}',
+      },
     );
 
     if (response.statusCode == 200) {
@@ -28,7 +36,7 @@ Future<List<GetLessonStudentList.StudentLesson>> getLessonStudentList(
           .map((lesson) => GetLessonStudentList.StudentLesson.fromJson(lesson))
           .toList(); // Use the alias here
     } else {
-      print('Hata: ${response.statusCode}');
+      print('Hata: ${response.statusCode}, ${response.body}');
       throw Exception('Failed to load lessons');
     }
   } catch (e) {

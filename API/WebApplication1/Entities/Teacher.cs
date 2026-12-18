@@ -1,4 +1,4 @@
-﻿using System.Collections.Generic;
+using System.Collections.Generic;
 using System.ComponentModel.DataAnnotations;
 
 namespace WepApi.Entities
@@ -18,9 +18,11 @@ namespace WepApi.Entities
 
         [Required]
         [DataType(DataType.Password)]
-        [Newtonsoft.Json.JsonIgnore]
-        [System.Text.Json.Serialization.JsonIgnore]
         public string Password { get; set; } = string.Empty;
+        public string ForgetPasswordCode { get; set; }
+        public DateTime ForgetPasswordCodeDate { get; set; }
+
+
 
         // Navigation Property
         public ICollection<Lesson> Lessons { get; set; } = new List<Lesson>();

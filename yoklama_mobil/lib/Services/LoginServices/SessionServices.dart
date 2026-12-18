@@ -1,28 +1,36 @@
 import 'dart:convert';
-import 'package:shared_preferences/shared_preferences.dart';
-import 'package:yoklama_mobil/Services/api.dart';
+import 'dart:io';
+import 'package:http/io_client.dart';
+import 'package:yoklama_mobil/connection/connectionstring.dart';
 
-Future<Map<String, dynamic>?> sessionCheck() async {
-  try {
-    final response = await apiClient.get(Uri.parse('$apiBase/api/Acount/CheckSession'));
-    if (response.statusCode == 200) return jsonDecode(response.body);
-    if (response.statusCode == 401) await sessionStorage.delete(key: tokenKey);
-  } catch (_) {
-    return null;
-  }
-  return null;
-}
+Future<Map<String, dynamic>?> sessionCheck(String email) async {
+  final HttpClient client = HttpClient();
+  client.badCertificateCallback =
+      (X509Certificate cert, String host, int port) => true;
+  final ioClient = IOClient(client);
+  var connection = Connection();
+  final url = Uri.parse('${connection.url}/api/Acount/CheckSession');
 
-Future<void> logout() async {
   try {
-    await apiClient.post(Uri.parse('$apiBase/api/Acount/Logout')).timeout(const Duration(seconds: 5));
-  } catch (_) {
-    // Offline logout clears the device. The server session expires independently.
-  } finally {
-    await sessionStorage.delete(key: tokenKey);
-    final prefs = await SharedPreferences.getInstance();
-    for (final key in ['user_mail', 'user_role', 'user_name']) {
-      await prefs.remove(key);
+    final response = await ioClient.post(
+      url,
+      headers: {
+        'Content-Type': 'application/json',
+        'X-API-KEY': '${connection.key}',
+      },
+      body: jsonEncode({'email': email}),
+    );
+
+    if (response.statusCode == 200) {
+      final data = jsonDecode(response.body);
+      print('Giriş başarılı: $data');
+      return data;
+    } else {
+      print('Hata: ${response.statusCode}, ${response.body}');
+      return null;
     }
+  } catch (e) {
+    print('İstek başarısız: $e');
+    return null;
   }
 }

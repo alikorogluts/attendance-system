@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:yoklama_mobil/Models/GetAttendanceListModel.dart'
+import 'package:yoklama_mobil/Models/TeacherModel/GetAttendanceListModel.dart'
     as GetAttendanceList;
 import 'package:yoklama_mobil/Services/TeacherServices/AttendanceServices/UpdateAttendanceServices.dart';
 

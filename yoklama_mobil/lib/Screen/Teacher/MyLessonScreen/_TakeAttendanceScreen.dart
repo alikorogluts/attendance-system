@@ -3,7 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_slidable/flutter_slidable.dart';
 import 'package:intl/intl.dart';
 import 'package:shared_preferences/shared_preferences.dart';
-import 'package:yoklama_mobil/Models/GetLessonStudentListModel.dart';
+import 'package:yoklama_mobil/Models/TeacherModel/GetLessonStudentListModel.dart';
 import 'package:yoklama_mobil/Services/TeacherServices/MyLessonServices/_SaveAttendanceServices.dart';
 
 class AttendanceScreen extends StatefulWidget {

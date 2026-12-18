@@ -1,0 +1,41 @@
+body, html {
+    height: 100%;
+    margin: 0;
+    font-family: 'Poppins', sans-serif;
+    transition: background 0.5s ease-in-out;
+}
+
+.centered-container {
+    min-height: 100vh;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+}
+
+.password-form {
+    background: rgba(255, 255, 255, 0.15);
+    backdrop-filter: blur(10px);
+    border-radius: 20px;
+    padding: 30px;
+    max-width: 400px;
+    width: 100%;
+    box-shadow: 0 8px 32px rgba(0, 0, 0, 0.2);
+    color: white;
+}
+
+label, .form-text {
+    color: #f1f1f1;
+}
+
+.btn-primary {
+    background-color: rgba(255, 255, 255, 0.7);
+    color: #000;
+    border: none;
+    transition: background 0.3s ease;
+}
+
+    .btn-primary:hover {
+        background: linear-gradient(to right, #ee7752, #e73c7e, #23a6d5, #23d5ab);
+        color: white;
+        cursor: pointer;
+    }
