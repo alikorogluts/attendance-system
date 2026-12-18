@@ -1,6 +1,14 @@
 # Attendance System · Flutter
 
-The [teacher screens](lib/Screen/Teacher) support roster management, attendance and corrections. Students have a [landing page](lib/Screen/Student) and logout.
+The [teacher screens](lib/Screen/Teacher) support roster management, attendance and corrections. The [student dashboard](lib/Screen/Student/StudentMainScreen.dart) displays enrolled courses, absences and attendance records.
+
+## Try the two roles
+
+1. As a teacher, create a course and copy its six-character code.
+2. As a student, select **Derse katıl**, enter the code and check **Derslerim**.
+3. Record attendance as the teacher. Return to the student account, refresh and tap the course to see the date, period and status.
+
+[API contract](../API/README.md) · [Student widget test](test/student_test.dart) · [Session transport](lib/Services/api.dart)
 
 ## Connect a phone
 

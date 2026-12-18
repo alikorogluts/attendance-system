@@ -2,9 +2,16 @@
 
 [![API and mobile checks](https://github.com/alikorogluts/attendance-system/actions/workflows/build.yml/badge.svg)](https://github.com/alikorogluts/attendance-system/actions/workflows/build.yml)
 
-Teachers use the Flutter app to create classes, review rosters, record attendance and correct earlier sessions. The ASP.NET Core 10 API checks the authenticated teacher’s ownership before reading or changing classroom data.
+A Flutter app and an ASP.NET Core 10 API for university attendance. Teachers record classes and correct past sessions. Students join with a course code and see their own attendance history.
 
-## How a teacher signs in
+[API guide](API/README.md) · [Flutter setup](yoklama_mobil/README.md) · [Session checks](API/SessionChecks/Program.cs)
+
+| Role | Start here | What you can do |
+| --- | --- | --- |
+| Teacher | [Classroom tools](yoklama_mobil/lib/Screen/Teacher) | Create a course, share the code, manage the roster and correct attendance |
+| Student | [My courses](yoklama_mobil/lib/Screen/Student/StudentMainScreen.dart) | Join by code, compare absences with the limit and open a dated history |
+
+## From registration to the first roster
 
 ```mermaid
 sequenceDiagram
@@ -31,6 +38,7 @@ sequenceDiagram
 | [Account controller](API/WebApplication1/Controllers/AcountController.cs) | Registration, login, session checks and logout |
 | [Access store](API/WebApplication1/Services/AccessStore.cs) | Single-use codes, expiry, retry limits and session revocation |
 | [Teacher controller](API/WebApplication1/Controllers/TeacherController.cs) | Class ownership, roster queries and attendance changes |
+| [Student controller](API/WebApplication1/Controllers/StudentController.cs) | Enrollment and personal records scoped to the authenticated student |
 | [Mobile client](yoklama_mobil/lib/Services/api.dart) | HTTPS requests and platform-backed token storage |
 
 ## Start locally
@@ -65,4 +73,4 @@ flutter analyze --no-fatal-infos --no-fatal-warnings
 - A verification code expires after five minutes or five incorrect attempts. Requests for a new code are limited to one per minute per address.
 - Sessions and codes live in one API process. Restarting it signs users out. Multiple instances would need shared storage with atomic code consumption.
 - New passwords use ASP.NET Core Identity hashes. Successful legacy logins upgrade old records. Reset any remaining legacy passwords before using real student data.
-- The student view is a basic landing page. Most workflows are currently teacher-facing.
+- The API derives the student ID from the session. A course code grants enrollment only. Each history request also checks ownership.
