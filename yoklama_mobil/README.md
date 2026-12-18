@@ -2,6 +2,14 @@
 
 The [teacher screens](lib/Screen/Teacher) support roster management, attendance and corrections. The [student dashboard](lib/Screen/Student/StudentMainScreen.dart) displays enrolled courses, absences and attendance records.
 
+## Application features
+
+- Teacher: course creation, student lists, attendance and reports.
+- Student: course enrollment, personal attendance history and absence limits.
+- Account: email verification, sign-in, logout and password recovery.
+
+This client matches the published API. The original archive's Firebase-enabled client is not included in the current version.
+
 ## Try the two roles
 
 1. As a teacher, create a course and copy its six-character code.
