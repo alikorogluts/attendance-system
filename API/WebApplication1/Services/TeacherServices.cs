@@ -19,8 +19,7 @@ namespace WepApi.Services
             do
             {
                 const string chars = "ACDEFGHJKLMNPRTUVWXYZ234679"; // Karıştırılmış karakter seti
-                var random = new Random();
-                code = new string(Enumerable.Repeat(chars, 6).Select(s => s[random.Next(s.Length)]).ToArray());
+                code = new string(Enumerable.Repeat(chars, 6).Select(s => s[System.Security.Cryptography.RandomNumberGenerator.GetInt32(s.Length)]).ToArray());
 
             }
             while (_context.Lessons.Any(l => l.UniqueCode == code));
