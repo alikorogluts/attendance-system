@@ -12,7 +12,7 @@ Future<List<GetAttendaceList.Lesson>> getAttendaceList(
 
 
   final url = Uri.parse(
-    '$apiBase/api/Teacher/GetAttendancesByTeacher/$teacherEmail',
+    '$apiBase/api/Teacher/GetAttendancesByTeacher/${Uri.encodeComponent(teacherEmail)}',
   );
 
   try {
@@ -27,15 +27,11 @@ Future<List<GetAttendaceList.Lesson>> getAttendaceList(
           .map((lesson) => GetAttendaceList.Lesson.fromJson(lesson))
           .toList();
     } else if (response.statusCode == 404) {
-      final errorMessage = response.body;
-      print('Hata: $errorMessage');
-      throw errorMessage; // sadece mesajı fırlat
+      return [];
     } else {
-      print('Beklenmeyen hata: ${response.statusCode}');
-      throw 'Beklenmeyen bir hata oluştu';
+      throw Exception('Yoklama kayıtları alınamadı.');
     }
-  } catch (e) {
-    print('İstek başarısız: $e');
-    throw e; // sadece e'yi fırlat
+  } catch (_) {
+    throw Exception('Yoklama servisine bağlanılamadı.');
   }
 }

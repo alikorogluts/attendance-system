@@ -45,13 +45,47 @@ public class AcountController(LoginServices accounts, AccessStore store, ICodeMa
         return Ok(new { message = result });
     }
 
+    [HttpPost("ForgetPassword"), EnableRateLimiting("account")]
+    public async Task<IActionResult> ForgetPassword(SendCodeRequestDto request, CancellationToken token)
+    {
+        var email = Normalize(request.email);
+        if (!ValidEmail(email)) return BadRequest();
+        var code = store.Begin(email, "reset");
+        if (code == null) return StatusCode(429);
+        if (!accounts.IsEmailAvailable(email))
+        {
+            try { await mailer.Send(email, code, token); }
+            catch (Exception) when (!token.IsCancellationRequested)
+            {
+                store.Consume(email, code, "reset");
+                return StatusCode(503);
+            }
+        }
+        return Ok(new { message = "Kayıtlı adreslere doğrulama kodu gönderilir." });
+    }
+
+    [HttpPost("ResetPassword"), EnableRateLimiting("account")]
+    public IActionResult ResetPassword(ResetPasswordRequestDto request)
+    {
+        var email = Normalize(request.email);
+        if (!ValidEmail(email) || !store.Consume(email, request.code, "reset"))
+            return BadRequest(new { message = "Kod yanlış veya süresi dolmuş." });
+        if (!accounts.ResetPassword(email, request.newPassword))
+            return BadRequest(new { message = "Kod yanlış veya süresi dolmuş." });
+        store.RevokeAll(email);
+        return NoContent();
+    }
+
+    private static bool ValidEmail(string email) =>
+        email.Length <= 254 && System.Net.Mail.MailAddress.TryCreate(email, out var address)
+        && address.Address == email && (address.Host == "artvin.edu.tr" ||
+            (address.Host == "ogrenci.artvin.edu.tr" && int.TryParse(address.User, out _)));
+
     [HttpPost("SendCode"), EnableRateLimiting("account")]
     public async Task<IActionResult> SendCode(SendCodeRequestDto request, CancellationToken token)
     {
         var email = Normalize(request.email);
-        if (email.Length > 254 || !System.Net.Mail.MailAddress.TryCreate(email, out var address)
-            || address.Address != email || (address.Host != "artvin.edu.tr" &&
-            !(address.Host == "ogrenci.artvin.edu.tr" && int.TryParse(address.User, out _))))
+        if (!ValidEmail(email))
             return BadRequest();
         var code = store.Begin(email);
         if (code == null) return StatusCode(429);

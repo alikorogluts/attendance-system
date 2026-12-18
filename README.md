@@ -8,7 +8,7 @@ A Flutter app and an ASP.NET Core 10 API for university attendance. Teachers rec
 
 | Role | Start here | What you can do |
 | --- | --- | --- |
-| Teacher | [Classroom tools](yoklama_mobil/lib/Screen/Teacher) | Create a course, share the code, manage the roster and correct attendance |
+| Teacher | [Classroom tools](yoklama_mobil/lib/Screen/Teacher) | Create a course, share the code, manage the roster, correct attendance and filter reports |
 | Student | [My courses](yoklama_mobil/lib/Screen/Student/StudentMainScreen.dart) | Join by code, compare absences with the limit and open a dated history |
 
 ## From registration to the first roster
@@ -68,9 +68,15 @@ flutter test
 flutter analyze --no-fatal-infos --no-fatal-warnings
 ```
 
+## Restored archive features
+
+- Forgot-password flow: request a reset code (`POST /api/Acount/ForgetPassword`) and submit the emailed code with a new 10–128 character password (`POST /api/Acount/ResetPassword`). No Firebase or shared client API key is required.
+- Teacher reports: filter lessons and individual sessions by name/date, inspect student records and explicitly copy only the filtered CSV to the clipboard. Handle exported student data as confidential.
+- The old standalone reset website, PDF printing and Firebase push notifications are not enabled in this version; they need separate validated integration and, for FCM, fresh server-side credentials.
+
 ## Operational limits
 
 - A verification code expires after five minutes or five incorrect attempts. Requests for a new code are limited to one per minute per address.
 - Sessions and codes live in one API process. Restarting it signs users out. Multiple instances would need shared storage with atomic code consumption.
-- New passwords use ASP.NET Core Identity hashes. Successful legacy logins upgrade old records. Reset any remaining legacy passwords before using real student data.
+- Password recovery uses a separate single-use email code and revokes existing sessions after a successful reset. New passwords use ASP.NET Core Identity hashes. Successful legacy logins upgrade old records. Reset any remaining legacy passwords before using real student data.
 - The API derives the student ID from the session. A course code grants enrollment only. Each history request also checks ownership.

@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'dart:ui';
+import 'ForgotPasswordScreen.dart';
 
 import 'package:yoklama_mobil/Screen/Login/RegisterScreen.dart';
 import 'package:yoklama_mobil/Services/LoginServices/LoginServices.dart';
@@ -196,6 +197,11 @@ class _LoginScreenState extends State<LoginScreen> {
                     ),
                     const SizedBox(height: 15),
 
+                    TextButton(
+                      onPressed: () => Navigator.push(context, MaterialPageRoute(
+                        builder: (_) => const ForgotPasswordScreen())),
+                      child: const Text('Şifremi unuttum'),
+                    ),
                     // Kayıt Ol Butonu
                     TextButton(
                       onPressed:

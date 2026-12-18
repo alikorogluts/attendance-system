@@ -100,6 +100,18 @@ namespace WepApi.Services
             }
         }
 
+        public bool ResetPassword(string email, string password)
+        {
+            var student = _context.Students.SingleOrDefault(s => s.Email == email);
+            var teacher = _context.Teachers.SingleOrDefault(t => t.Email == email);
+            if ((student == null) == (teacher == null)) return false;
+            var hash = AccountPassword.Hash(email, password);
+            if (student != null) student.Password = hash;
+            if (teacher != null) teacher.Password = hash;
+            _context.SaveChanges();
+            return true;
+        }
+
         public bool IsEmailAvailable(string email)
         {
             return !_context.Students.Any(s => s.Email == email) && !_context.Teachers.Any(t => t.Email == email);

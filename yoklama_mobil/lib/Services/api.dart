@@ -18,7 +18,7 @@ class SessionClient extends http.BaseClient {
       throw http.ClientException('Unexpected API origin');
     }
     request.followRedirects = false;
-    if (!const ['/api/Acount/Login', '/api/Acount/Register', '/api/Acount/SendCode'].contains(request.url.path)) {
+    if (!const ['/api/Acount/Login', '/api/Acount/Register', '/api/Acount/SendCode', '/api/Acount/ForgetPassword', '/api/Acount/ResetPassword'].contains(request.url.path)) {
       final token = await readToken();
       if (token != null) request.headers['Authorization'] = 'Bearer $token';
     }
