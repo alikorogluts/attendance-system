@@ -1,8 +1,14 @@
-# Attendance System MVC (recovered web module)
+# Attendance System — MVC Web Application
 
 This is the later ASP.NET Core MVC source from the nested `source.rar → repos.rar` archive, including the active web project and three earlier companion projects. It is a distinct, legacy web implementation with Razor teacher and student screens, attendance management, batch editing/deletion, and Excel report generation. The Flutter client and API in the root repository are the independently maintained implementation; they do **not** share this MVC database schema.
 
-## Run only with a disposable development database
+## Features
+
+- Teacher and student Razor interfaces.
+- Lesson and attendance management, including batch changes.
+- Excel report generation.
+
+## Local setup (development only)
 
 The source is preserved with its original .NET 9/EF Core 9 targets. The original solution builds the active web UI; the three companion projects are retained for historical reference and were also checked with individual Release builds. Live SQL Server, SMTP, browser flows and schema compatibility must be verified before any deployment. For that reason the entry point refuses to start outside Development. Use a separate SQL Server database; do not point this project at the mobile API database.
 
