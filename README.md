@@ -4,7 +4,7 @@
 
 A Flutter app and an ASP.NET Core 10 API for university attendance. Teachers record classes and correct past sessions. Students join with a course code and see their own attendance history.
 
-[API guide](API/README.md) · [Flutter setup](yoklama_mobil/README.md) · [Session checks](API/SessionChecks/Program.cs)
+[API guide](API/README.md) · [Flutter setup](yoklama_mobil/README.md) · [Session checks](API/SessionChecks/Program.cs) · [MVC recovered web module](MVC/README.md)
 
 | Role | Start here | What you can do |
 | --- | --- | --- |
@@ -32,6 +32,8 @@ sequenceDiagram
 ```
 
 ## Explore the implementation
+
+The recovered `MVC/` source is a separate legacy Razor web implementation with its own database; it is development-only, not a drop-in replacement for the API.
 
 | Component | Responsibility |
 | --- | --- |

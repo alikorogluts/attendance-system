@@ -1,0 +1,67 @@
+﻿@model AttendanceViewModel
+
+<div class="container mt-4">
+    <div class="card shadow">
+        <div class="card-header bg-primary text-white">
+            <h4>@Model.Lesson.Name - Yoklama Alma</h4>
+        </div>
+        <div class="card-body">
+            <div class="row mb-4">
+                <div class="col-md-4">
+                    <label class="form-label">Ders Tarihi</label>
+                    <input type="date" class="form-control" id="sessionDate"
+                           value="@Model.SessionDate.ToString("yyyy-MM-dd")">
+                </div>
+                <div class="col-md-3" >
+                    <label class="form-label">Başlangıç Saati</label>
+                    <input type="time" class="form-control" id="startTime"
+                           value="@Model.StartTime.ToString(@"hh\:mm")">
+                </div>
+                <div class="col-md-3">
+                    <label class="form-label">Bitiş Saati</label>
+                    <input type="time" class="form-control" id="endTime"
+                           value="@Model.EndTime.ToString(@"hh\:mm")">
+                </div>
+            </div>
+
+            <div class="table-responsive">
+                <table class="table table-hover">
+                    <thead class="table-light">
+                        <tr>
+                            <th>Öğrenci</th>
+                            <th>Devamsızlık</th>
+                            <th>Durum</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var enrollment in Model.Lesson.StudentLessons)
+                        {
+                            <tr>
+                                <td>@enrollment.Student.FullName</td>
+                                <td>@enrollment.AbsenceCount / @Model.Lesson.MaxAbsence</td>
+                                <td>
+                                    <select class="form-select attendance-status"
+                                            data-student-lesson-id="@enrollment.Id">
+                                        @foreach (var status in Enum.GetValues(typeof(AttendanceStatus)))
+                                        {
+                                            <option value="@status">@((AttendanceStatus)status)</option>
+                                        }
+                                    </select>
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+
+            <button class="btn btn-success mt-3 float-end" id="saveAttendance">
+                <i class="fas fa-save me-2"></i>Yoklamayı Kaydet
+            </button>
+        </div>
+    </div>
+</div>
+
+
+    <script>
+        
+    </script>

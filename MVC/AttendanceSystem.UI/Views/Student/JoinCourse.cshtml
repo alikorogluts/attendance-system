@@ -1,0 +1,23 @@
+﻿@{
+    Layout = "_StudentLayout";  // Bu sayfa "_Layout.cshtml" layout dosyasını kullanacak
+}
+<div class="container mt-5 animate__animated animate__fadeInUp">
+    <div class="card shadow">
+        <div class="card-header bg-info text-white">
+            <h3 class="mb-0">Derse Katıl</h3>
+        </div>
+        <div class="card-body">
+            <form asp-action="JoinCourse">
+                <div class="form-group mb-3">
+                    <label class="form-label">Ders Kodu</label>
+                    <input type="text" name="code" class="form-control" required
+                           placeholder="Öğretmeninizden aldığınız 6 haneli kodu girin">
+                </div>
+
+                <button type="submit" class="btn btn-info text-white">
+                    <i class="fas fa-sign-in-alt me-2"></i>Derse Katıl
+                </button>
+            </form>
+        </div>
+    </div>
+</div>

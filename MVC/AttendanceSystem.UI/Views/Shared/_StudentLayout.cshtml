@@ -1,0 +1,201 @@
+@inject Microsoft.AspNetCore.Antiforgery.IAntiforgery Antiforgery
+<!DOCTYPE html>
+<html lang="tr" class="h-full">
+<head>
+    <meta name="csrf-token" content="@Antiforgery.GetAndStoreTokens(Context).RequestToken" />
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>@ViewData["Title"] - Yoklama Yönetimi</title>
+    <link rel="stylesheet" href="~/css/site.css" />
+    <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
+    <script src="~/lib/jquery/dist/jquery.min.js"></script>
+    <script>
+      $.ajaxSetup({beforeSend: function(xhr, settings) {
+        if (!settings.crossDomain && !/^(GET|HEAD|OPTIONS)$/i.test(settings.type)) {
+          xhr.setRequestHeader("RequestVerificationToken", document.querySelector('meta[name="csrf-token"]').content);
+        }
+      }});
+    </script>
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+
+    <link rel="shortcut icon" href="https://www.artvin.edu.tr/assets/themes/mint/assets/images/favicon.ico">
+
+    <style>
+        /* Varsayılan genişlik (mobil cihazlar için) */
+        .offcanvas {
+            --bs-offcanvas-width: 350px; /* Varsayılan genişlik */
+        }
+
+        /* Daha büyük ekranlar için genişliği artırma */
+        @@media (min-width: 768px) {
+            .offcanvas
+
+        {
+            --bs-offcanvas-width: 600px; /* Genişliğin iki katı */
+        }
+
+        }
+
+
+        @@media (max-width: 768px) {
+            .kalan-devamsizlik
+
+        {
+            font-size: 0.8rem; /* Küçültülmüş yazı boyutu */
+        }
+
+        .show-attendance-details .button-text {
+            display: none; /* Buton yazısını gizleme */
+        }
+
+        }
+    </style>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+                  let activeMenu = document.querySelector('.active-menu-item');
+
+        function toggleSidebar() {
+            const sidebar = document.getElementById('sidebar');
+            const mainContent = document.getElementById('mainContent');
+            const overlay = document.querySelector('.sidebar-overlay');
+            const header = document.querySelector('header');
+
+            if(window.innerWidth >= 1024) {
+                // Masaüstü toggle
+                sidebar.classList.toggle('lg-sidebar-closed');
+                mainContent.classList.toggle('lg:ml-80');
+                header.classList.toggle('expanded-header'); // Toggle instead of adding
+            } else {
+                // Mobil toggle
+                sidebar.classList.toggle('-translate-x-full');
+                overlay.classList.toggle('active');
+            }
+        }
+
+        function closeSidebar() {
+            const sidebar = document.getElementById('sidebar');
+            const overlay = document.querySelector('.sidebar-overlay');
+            const header = document.querySelector('header'); // Added header line
+            if(window.innerWidth < 1024) {
+                sidebar.classList.add('-translate-x-full');
+                overlay.classList.remove('active');
+                header.classList.remove('expanded-header'); // Remove the class
+            }
+        }
+
+        function setActiveMenu(clickedElement) {
+            if(activeMenu) {
+                activeMenu.classList.remove('active-menu-item');
+            }
+            clickedElement.classList.add('active-menu-item');
+            activeMenu = clickedElement;
+            if(window.innerWidth < 1024) closeSidebar();
+        }
+
+        document.addEventListener('DOMContentLoaded', () => {
+            window.addEventListener('resize', () => {
+                const sidebar = document.getElementById('sidebar');
+                if(window.innerWidth >= 1024) {
+                    sidebar.classList.remove('-translate-x-full');
+                    document.querySelector('.sidebar-overlay').classList.remove('active');
+                }
+            });
+        });
+    </script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    @RenderSection("Styles", required: false)
+
+</head>
+<body class="h-full bg-gray-100">
+    <!-- Sidebar Overlay -->
+    <div class="sidebar-overlay" onclick="closeSidebar()"></div>
+
+    <!-- Sidebar -->
+    <aside class="fixed inset-y-0 left-0 z-50 w-80 sidebar-glass shadow-2xl transform transition-transform duration-300 lg:translate-x-0 -translate-x-full" id="sidebar">
+        <div class="p-6 h-full flex flex-col">
+            <!-- Logo & Profile -->
+            <div class="flex items-center space-x-4 mb-8 px-4 py-3 bg-white/5 rounded-xl">
+                <img src="~/img/logo.png" alt="Logo" class="h-12 w-auto opacity-90 hover:opacity-100 transition-opacity">
+                <div>
+                    <p class="text-white font-medium">@Context.Session.GetString("UserName")</p>
+                    <p class="text-blue-200 text-sm">Öğrenci</p>
+                </div>
+            </div>
+
+            <!-- Navigation Menu -->
+            <nav class="flex-1 space-y-2 overflow-y-auto">
+                <a href="@Url.Action("StudentDashboard", "Student")"
+                   class="flex items-center p-4 text-gray-200 rounded-xl hover:bg-white/5 transition-all group @(Context.Request.Path == Url.Action("StudentDashboard", "Student") ? "active-menu-item" : "")"
+                   onclick="setActiveMenu(this)">
+                    <i class="fas fa-sign-in-alt text-lg w-8 mr-3 group-hover:text-blue-400 transition-colors"></i>
+                    <span class="font-medium">Derse Kayıt Ol</span>
+                    <div class="absolute right-4 top-1/2 -translate-y-1/2">
+                        <div class="w-2 h-2 bg-blue-400 rounded-full animate-pulse"></div>
+                    </div>
+                </a>
+
+                <a href="@Url.Action("StudentAttendance", "Student")"
+                   class="flex items-center p-4 text-gray-200 rounded-xl hover:bg-white/5 transition-all group @(Context.Request.Path == Url.Action("StudentAttendance", "Student") ? "active-menu-item" : "")"
+                   onclick="setActiveMenu(this)">
+                    <i class="fas fa-book-open text-lg w-8 mr-3 group-hover:text-emerald-400 transition-colors"></i>
+                    <span class="font-medium">Derslerim ve Yoklama Kayıtları</span>
+                </a>
+
+
+               
+            </nav>
+
+            <!-- Sidebar Footer -->
+            <div class="pt-4 border-t border-white/10">
+                <div class="text-center text-sm text-gray-400">
+                    V1.2.0 © 2024
+                </div>
+            </div>
+        </div>
+    </aside>
+
+    <!-- Main Content -->
+    <div class="lg:ml-80 min-h-screen transition-all duration-300" id="mainContent">
+        <!-- Header -->
+        <header class="fixed top-0 right-0 left-0 bg-white shadow-sm z-40 lg:left-80">
+            <div class="px-6 h-16">
+                <div class="header-content">
+                    <div class="flex items-center gap-4">
+                        <button onclick="toggleSidebar()" class="text-gray-600 hover:text-blue-600">
+                            <i class="fas fa-bars text-xl"></i>
+                        </button>
+                    </div>
+
+                    <div class="right-header-section">
+                        <div class="relative">
+                            <span class="bg-red-500 text-white text-xs px-2 py-1 rounded-full absolute header-notification-badge animate-bounce">3</span>
+                            <button class="text-gray-600 hover:text-blue-600">
+                                <i class="fas fa-bell text-xl"></i>
+                            </button>
+                        </div>
+
+                        <div class="flex items-center space-x-2 border-l pl-4">
+                            <form asp-controller="Account" asp-action="Logout" method="post">
+                                <button class="text-red-500 hover:text-red-700 transition-colors">
+                                    <i class="fas fa-sign-out-alt text-lg"></i>
+                                </button>
+                            </form>
+
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </header>
+
+        <!-- Page Content -->
+        <main class="pt-20 p-6">
+            @RenderBody()
+        </main>
+    </div>
+
+    @RenderSection("Scripts", required: false)
+</body>
+
+<script src="~/lib/bootstrap/dist/js/bootstrap.min.js"></script>
+
+</html>

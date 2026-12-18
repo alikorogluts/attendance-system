@@ -1,0 +1,58 @@
+﻿@model Attendance
+@using AttendanceSystem.UI.Models
+
+<div class="container mt-5">
+    <div class="card shadow">
+        <div class="card-header bg-primary text-white">
+            <h3 class="mb-0">Yoklama Düzenle</h3>
+        </div>
+
+        <div class="card-body">
+            <form method="post" asp-action="EditAttendance">
+                <input type="hidden" name="attendanceId" value="@Model.AttendanceId" />
+
+                <div class="mb-3">
+                    <label class="form-label">Öğrenci Adı</label>
+                    <input type="text" class="form-control"
+                           value="@Model.StudentLesson.Student.FullName" readonly>
+                </div>
+
+                <div class="mb-3">
+                    <label class="form-label">Durum</label>
+                    <select name="newStatus" class="form-select">
+                        @foreach (AttendanceStatus status in Enum.GetValues(typeof(AttendanceStatus)))
+                        {
+                            <option value="@status" selected="@(status == Model.Status)">
+                                @GetStatusText(status)
+                            </option>
+                        }
+                    </select>
+                </div>
+
+                <div class="mb-3">
+                    <label class="form-label">Açıklama</label>
+                    <textarea name="explanation" class="form-control" rows="3">@Model.Explanation</textarea>
+                </div>
+
+                <div class="d-grid gap-2">
+                    <button type="submit" class="btn btn-success">
+                        <i class="fas fa-save me-2"></i>Kaydet
+                    </button>
+                    <a href="@Url.Action("ManageAttendances")" class="btn btn-secondary">
+                        <i class="fas fa-times me-2"></i>İptal
+                    </a>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+@functions {
+    string GetStatusText(AttendanceStatus status) => status switch
+    {
+        AttendanceStatus.Present => "Katıldı",
+        AttendanceStatus.Absent => "Katılmadı",
+        AttendanceStatus.Excused => "İzinli",
+        _ => "Bilinmiyor"
+    };
+}

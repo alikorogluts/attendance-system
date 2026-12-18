@@ -1,0 +1,204 @@
+﻿@model List<Lesson>
+
+<div class="container mt-5">
+    <!-- Student List Panel -->
+    <div id="studentPanel" class="offcanvas offcanvas-end" tabindex="-1">
+        <div class="offcanvas-header bg-light">
+            <button type="button" class="btn-close" data-bs-dismiss="offcanvas"></button>
+        </div>
+        <div class="offcanvas-body" id="studentListContent">
+            <!-- Öğrenci listesi buraya yüklenecek -->
+        </div>
+    </div>
+
+    <div id="attendancePanel" class="offcanvas offcanvas-end" tabindex="-1">
+        <div class="offcanvas-header bg-light">
+            <h5 class="offcanvas-title">Yoklama</h5>
+            <button type="button" class="btn-close" data-bs-dismiss="offcanvas" aria-label="Close"></button>
+        </div>
+        <div class="offcanvas-body" id="attendanceListContent">
+            <!-- Yoklama listesi buraya yüklenecek -->
+        </div>
+    </div>
+
+
+    <!-- Main Content -->
+    
+
+    @if (Model.Any())
+    {
+        <div class="row">
+            @foreach (var lesson in Model)
+            {
+                <div class="col-md-4 mb-4 lesson-card" data-lesson-id="@lesson.LessonId">
+                    <div class="card shadow">
+                        <div class="card-header bg-primary text-white d-flex justify-content-between align-items-center">
+                            <h5 class="card-title mb-0">@lesson.Name</h5>
+                            <button class="btn btn-danger btn-sm delete-btn" data-id="@lesson.LessonId">
+                                <i class="fas fa-trash"></i>
+                            </button>
+                        </div>
+                        <div class="card-body">
+                            <p class="card-text">
+                                <strong>Kod:</strong> @lesson.UniqueCode<br>
+                                <strong>Haftalık Ders:</strong> @lesson.SessionsPerWeek<br>
+                                <strong>Toplam Hafta:</strong> @lesson.TotalWeeks<br>
+                                <strong>Maks. Devamsızlık:</strong> @lesson.MaxAbsence<br>
+                            </p>
+                            <button class="btn btn-sm btn-outline-primary show-students-btn"
+                                    data-lesson-id="@lesson.LessonId"
+                                    data-lesson-name="@lesson.Name">
+                                <i class="fas fa-users me-1"></i>Öğrenci Listesi (@lesson.StudentLessons.Count)
+                            </button>
+                            
+                            <button class="btn btn-sm btn-outline-success take-attendance-btn"
+                                    data-lesson-id="@lesson.LessonId"
+                                    data-lesson-name="@lesson.Name">
+                                <i class="fas fa-check-square me-1"></i>Yoklama Al
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            }
+        </div>
+    }
+    else
+    {
+        <div class="alert alert-info">
+            Henüz hiç ders oluşturmadınız.
+        </div>
+    }
+</div>
+
+@section Scripts {
+    <script>
+                   
+           $(document).ready(function () {
+            const offcanvas = new bootstrap.Offcanvas('#studentPanel');
+            const attendanceOffcanvas = new bootstrap.Offcanvas('#attendancePanel');
+
+                $('#attendancePanel .btn-close').on('click', function () {
+            attendanceOffcanvas.hide();
+        });
+            let currentLessonId = null;
+
+            // Öğrenci listesi panelini aç
+            $(document).on('click', '.show-students-btn', function() {
+                const lessonId = $(this).data('lesson-id');
+                const lessonName = $(this).data('lesson-name');
+                currentLessonId = lessonId;
+
+                $('#studentPanel .offcanvas-title').html(`Öğrenci Listesi - ${lessonName}`);
+                $('#studentListContent').html(`
+                    <div class="text-center">
+                        <div class="spinner-border text-primary" role="status">
+                            <span class="visually-hidden">Yükleniyor...</span>
+                        </div>
+                    </div>
+                `);
+
+                $.get(`/Course/GetStudentListPartial?lessonId=${lessonId}`, function(data) {
+                    $('#studentListContent').html(data);
+                    offcanvas.show();
+                }).fail(function() {
+                    alert('Öğrenci listesi yüklenemedi');
+                });
+            });
+
+            //yoklama ekranı
+
+              // Yoklama panelini aç
+            $(document).on('click', '.take-attendance-btn', function() {
+                const lessonId = $(this).data('lesson-id');
+                const lessonName = $(this).data('lesson-name');
+                currentLessonId = lessonId;
+
+                $('#attendancePanel .offcanvas-title').html(`Yoklama - ${lessonName}`);
+                $('#attendanceListContent').html(`
+                    <div class="text-center">
+                        <div class="spinner-border text-primary" role="status">
+                            <span class="visually-hidden">Yükleniyor...</span>
+                        </div>
+                    </div>
+                `);
+
+                $.get(`/Course/GetAttendanceListPartial?lessonId=${lessonId}`)
+                    .done(function(data) {
+                        $('#attendanceListContent').html(data);
+                        attendanceOffcanvas.show();
+                    })
+                    .fail(function() {
+                        $('#attendanceListContent').html('<div class="alert alert-danger">Yoklama listesi yüklenemedi</div>');
+                    });
+            });
+          
+
+
+
+
+            // Tekil öğrenci silme işlemi
+            $(document).on('click', '.remove-student-btn', function() {
+                const studentLessonId = $(this).data('id');
+                const row = $(this).closest('tr');
+
+                if(confirm('Bu öğrenciyi silmek istediğinize emin misiniz?')) {
+                    $.ajax({
+                        url: '/Course/RemoveStudent',
+                        type: "POST",
+                        contentType: "application/json",
+                        data: JSON.stringify({ studentLessonId: studentLessonId }),
+                        success: function(response) {
+                            if(response.success) {
+                                row.fadeOut(300, function() {
+                                    row.remove();
+                                    // Öğrenci sayısını güncelle
+                                    $(`.show-students-btn[data-lesson-id="${currentLessonId}"]`)
+                                        .html(`<i class="fas fa-users me-1"></i>Öğrenci Listesi (${response.newCount})`);
+                                });
+               
+                            } else {
+                                alert('Silinemedi: ' + response.message);
+                            }
+                        },
+                        error: function(xhr) {
+                            alert("Hata: " + xhr.statusText);
+                        }
+                    });
+                }
+            });
+        });
+                // Ders silme işlemi
+        $(document).on('click', '.delete-btn', function() {
+            const lessonId = $(this).data('id');
+            const card = $(this).closest('.lesson-card');
+
+            if(confirm('Bu dersi silmek istediğinize emin misiniz?')) {
+                $.ajax({
+                    url: '/Course/Delete',
+                    type: "POST",
+                    contentType: "application/json",
+                    data: JSON.stringify({ lessonId: lessonId }),
+                    success: function(response) {
+                        if(response.success) {
+                            card.fadeOut(500, () => card.remove());
+                        } else {
+                            alert('Silinemedi: ' + response.message);
+                        }
+                    }
+                });
+            }
+        });
+
+
+
+
+
+
+
+
+
+
+
+
+    </script>
+}

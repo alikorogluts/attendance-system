@@ -1,0 +1,34 @@
+﻿@model Lesson
+
+@if (Model.StudentLessons.Any())
+{
+    <table class="table table-hover">
+        <thead>
+            <tr>
+                <th>Öğrenci Adı</th>
+                <th>Devamsızlık</th>
+                <th>İşlemler</th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var studentLesson in Model.StudentLessons)
+            {
+                <tr>
+                    <td>@studentLesson.Student.FullName</td>
+                    <td>@studentLesson.AbsenceCount</td>
+                    <td>
+                        <button class="btn btn-danger btn-sm remove-student-btn"
+                                data-id="@studentLesson.Id"
+                                title="Öğrenciyi Sil">
+                            <i class="fas fa-trash"></i>
+                        </button>
+                    </td>
+                </tr>
+            }
+        </tbody>
+    </table>
+}
+else
+{
+    <div class="alert alert-warning">Bu derste henüz öğrenci yok.</div>
+}

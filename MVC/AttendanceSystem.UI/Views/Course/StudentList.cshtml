@@ -1,0 +1,139 @@
+﻿@model List<Lesson>
+
+<div class="container mt-5">
+    <h2 class="mb-4">Derslerim</h2>
+    <a href="@Url.Action("Create", "Course")" class="btn btn-success mb-3">
+        <i class="fas fa-plus me-2"></i>Yeni Ders Oluştur
+    </a>
+
+    @if (Model.Any())
+    {
+        <div class="row">
+            @foreach (var lesson in Model)
+            {
+                <div class="col-md-4 mb-4">
+                    <div class="card shadow">
+                        <div class="card-header bg-primary text-white d-flex justify-content-between align-items-center">
+                            <h5 class="card-title mb-0">@lesson.Name</h5>
+                            <button class="btn btn-danger btn-sm delete-btn" data-id="@lesson.LessonId">
+                                <i class="fas fa-trash"></i>
+                            </button>
+                        </div>
+                        <div class="card-body">
+                            <p class="card-text">
+                                <strong>Kod:</strong> @lesson.UniqueCode<br>
+                                <strong>Haftalık Ders:</strong> @lesson.SessionsPerWeek<br>
+                                <strong>Toplam Hafta:</strong> @lesson.TotalWeeks<br>
+                                <strong>Maks. Devamsızlık:</strong> @lesson.MaxAbsence<br>
+                                <strong>Öğrenci Sayısı:</strong> @lesson.StudentLessons.Count
+                            </p>
+                            <button class="btn btn-sm btn-outline-primary show-student-list" data-id="@lesson.LessonId">
+                                <i class="fas fa-users me-1"></i>Öğrenci Listesi (@lesson.StudentLessons.Count)
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            }
+        </div>
+
+    }
+    else
+    {
+        <div class="alert alert-info">
+            Henüz hiç ders oluşturmadınız.
+        </div>
+    }
+
+    <!-- Öğrenci Liste Paneli -->
+    <div class="student-list-panel" style="display:none; position: fixed; top: 50%; left: 50%; transform: translate(-50%, -50%); background: white; padding: 20px; box-shadow: 0px 0px 10px rgba(0,0,0,0.2); z-index: 999;">
+        <h3 class="mb-4">Öğrenci Listesi</h3>
+        <table class="table table-bordered" id="student-table">
+            <thead>
+                <tr>
+                    <th>Öğrenci Adı</th>
+                    <th>Devamsızlık Sayısı</th>
+                    <th>İşlemler</th>
+                </tr>
+            </thead>
+            <tbody>
+                <!-- Öğrenciler buraya AJAX ile yüklenecek -->
+            </tbody>
+        </table>
+        <button class="btn btn-secondary" id="close-panel">Kapat</button>
+    </div>
+
+</div>
+
+$(document).ready(function () {
+
+    // Öğrenci listesi panelini aç
+    $(document).on("click", ".show-student-list", function () {
+        var lessonId = $(this).data("id");
+
+        $.ajax({
+            url: "/Course/StudentList",
+            type: "GET",
+            data: { lessonId: lessonId },
+            success: function (response) {
+                if (response.success) {
+                    // Öğrenciler yüklendiğinde tabloyu güncelle
+                    var studentRows = '';
+                    response.students.forEach(function (student) {
+                        studentRows += `
+<tr>
+    <td>${student.FullName}</td>
+    <td>${student.AbsenceCount}</td>
+    <td>
+        <button class="btn btn-danger btn-sm remove-student" data-id="${student.Id}">
+            <i class="fas fa-trash"></i> Öğrenciyi Sil
+        </button>
+    </td>
+</tr>
+                        `;
+                    });
+                    $('#student-table tbody').html(studentRows);
+                    $('.student-list-panel').fadeIn();
+                } else {
+                    alert("Öğrenciler yüklenemedi: " + response.message);
+                }
+            },
+            error: function (xhr) {
+                alert("Hata: " + xhr.statusText);
+            }
+        });
+    });
+
+    // Öğrenci silme işlemi
+    $(document).on("click", ".remove-student", function () {
+        var studentId = $(this).data("id");
+        var row = $(this).closest("tr"); // Silinen öğrencinin bulunduğu satırı al
+
+        if (confirm("Bu öğrenciyi silmek istediğinize emin misiniz?")) {
+            $.ajax({
+                url: "/Course/RemoveStudent",
+                type: "DELETE",  // DELETE metodu
+                data: JSON.stringify({ studentId: studentId }),  // JSON formatında body
+                contentType: "application/json",
+                success: function (response) {
+                    if (response.success) {
+                        row.fadeOut(500, function () { // Silinen satırı yavaşça kaybettir
+                            $(this).remove(); // Satırı DOM'dan kaldır
+                        });
+                    } else {
+                        alert("Öğrenci silinemedi: " + response.message);
+                    }
+                },
+                error: function (xhr) {
+                    alert("Hata: " + xhr.statusText);
+                }
+            });
+        }
+    });
+
+    // Paneli kapat
+    $(document).on("click", "#close-panel", function () {
+        $('.student-list-panel').fadeOut();
+    });
+
+});
+

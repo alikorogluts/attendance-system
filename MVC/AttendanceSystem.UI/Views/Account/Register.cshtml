@@ -1,0 +1,122 @@
+﻿@model AttendanceSystem.UI.Models.Student
+@{
+    Layout = "_LoginLayout";
+    ViewData["Title"] = "Kayıt Ol";
+}
+
+<div class="kutu">
+    <img src="~/img/logo.png" />
+    <h1>Hesap Oluştur</h1>
+
+    @if (!ViewData.ModelState.IsValid)
+    {
+        <div class="alert alert-danger">
+            @Html.ValidationSummary()
+        </div>
+    }
+
+    <form asp-action="Register" method="POST">
+        @Html.AntiForgeryToken()
+
+        <div class="input-box">
+            <input asp-for="FullName" placeholder="Ad Soyad" required>
+            <i class="fas fa-user"></i>
+        </div>
+
+        <div class="input-box">
+            <input asp-for="Email" type="email" placeholder="E-posta" required>
+            <i class="fas fa-envelope"></i>
+        </div>
+
+        <div class="input-box">
+            <input asp-for="Password" type="password" placeholder="Şifre" required>
+            <i class="fas fa-lock"></i>
+        </div>
+
+        <div class="input-box">
+            <input name="RePassword" type="password" placeholder="Şifre Tekrar" required>
+            <i class="fas fa-lock"></i>
+        </div>
+
+        <div class="d-grid">
+            <button type="submit" class="button">Kayıt Ol</button>
+        </div>
+
+        <div class="text-center mt-3">
+            <a href="@Url.Action("Login")" class="text-white">Zaten hesabınız var mı? Giriş Yap</a>
+        </div>
+    </form>
+</div>
+
+
+<script>
+    document.addEventListener("DOMContentLoaded", function() {
+        const form = document.querySelector('form');
+        const password = document.querySelector('input[name="Password"]');
+        const repassword = document.querySelector('input[name="RePassword"]');
+        const emailInput = document.querySelector('input[name="Email"]');
+        const submitButton = document.querySelector('button[type="submit"]');
+
+        // Hata mesajları için container oluştur
+        const errorContainer = document.createElement('div');
+        errorContainer.className = 'error-messages mb-4';
+        form.insertBefore(errorContainer, form.firstChild);
+
+        function showError(message) {
+            errorContainer.innerHTML = `
+                <div class="bg-red-100 border border-red-400 text-red-700 px-4 py-3 rounded mb-2">
+                    ${message}
+                </div>
+            `;
+        }
+
+        function clearErrors() {
+            errorContainer.innerHTML = '';
+        }
+
+        function validateEmail(email) {
+            return email.endsWith('@@ogrenci.artvin.edu.tr') || email.endsWith('@@artvin.edu.tr');
+        }
+
+        function validateForm() {
+            let isValid = true;
+            clearErrors();
+
+            // Email validation
+            if (!validateEmail(emailInput.value)) {
+                showError('Geçerli bir kurumsal e-posta adresi giriniz (@@ogrenci.artvin.edu.tr veya @@artvin.edu.tr ile bitmeli)');
+                isValid = false;
+            }
+
+            // Password match validation
+            if (password.value !== repassword.value) {
+                showError('Şifreler birbiriyle eşleşmiyor');
+                isValid = false;
+            }
+
+            // Password length validation
+            if (password.value.length < 6) {
+                showError('Şifre en az 6 karakter olmalıdır');
+                isValid = false;
+            }
+
+            submitButton.disabled = !isValid;
+            return isValid;
+        }
+
+        // Real-time validation
+        [password, repassword, emailInput].forEach(input => {
+            input.addEventListener('input', validateForm);
+        });
+
+        // Form submit handler
+        form.addEventListener('submit', function(e) {
+            if (!validateForm()) {
+                e.preventDefault();
+            }
+        });
+
+        // Initial validation
+        validateForm();
+    });
+</script>

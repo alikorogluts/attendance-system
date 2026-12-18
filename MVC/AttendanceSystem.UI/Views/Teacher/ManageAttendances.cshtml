@@ -1,0 +1,280 @@
+﻿@model List<LessonAttendancesViewModel>
+@using AttendanceSystem.UI.Models
+
+<div class="min-h-screen bg-gray-50 p-6">
+    <div class="max-w-7xl mx-auto space-y-8">
+        <!-- Başlık -->
+        <div class="flex items-center justify-between mb-8">
+            <h1 class="text-3xl font-bold text-gray-900 flex items-center gap-3">
+                <svg class="w-8 h-8 text-blue-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6v6m0 0v6m0-6h6m-6 0H6" />
+                </svg>
+                Yoklama Kayıtları
+            </h1>
+        </div>
+
+        <!-- Ders Listesi -->
+        <div class="space-y-6">
+            @foreach (var lesson in Model)
+            {
+                <div class="bg-white rounded-2xl shadow-lg border border-gray-100 overflow-hidden">
+                    <!-- Ders Başlık -->
+                    <div class="p-6 bg-gradient-to-r from-blue-50 to-indigo-50 border-b border-gray-200">
+                        <div class="flex flex-wrap items-center justify-between gap-4">
+                            <div class="flex items-center gap-3">
+                                <svg class="w-6 h-6 text-blue-600 shrink-0" fill="currentColor" viewBox="0 0 20 20">
+                                    <path d="M9 4.804A7.968 7.968 0 005.5 4c-1.255 0-2.443.29-3.5.804v10A7.969 7.969 0 015.5 14c1.669 0 3.218.51 4.5 1.385V4.804zM11 4.804c1.282-.874 2.831-1.385 4.5-1.385 1.255 0 2.443.29 3.5.804v10a7.969 7.969 0 01-3.5-.804c-1.669 0-3.218.51-4.5 1.385V4.804zM10 0C4.477 0 0 4.477 0 10h20C20 4.477 15.523 0 10 0z" />
+                                </svg>
+                                <h2 class="text-xl font-semibold text-gray-900">
+                                    @lesson.LessonName
+                                </h2>
+                            </div>
+                            <div class="flex items-center gap-2">
+                                <span class="px-3 py-1.5 bg-white border border-blue-200 text-blue-800 rounded-full text-sm font-medium shadow-sm">
+                                    📍 @lesson.Sessions.Count oturum
+                                </span>
+                               @*  <span class="px-3 py-1.5 bg-white border border-purple-200 text-purple-800 rounded-full text-sm font-medium shadow-sm">
+                                    👤 @lesson.Sessions.Sum(s => s.Attendances.Count) kayıt
+                                </span> *@
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Seanslar -->
+                    <div class="divide-y divide-gray-100">
+                        @foreach (var session in lesson.Sessions.OrderByDescending(s => s.SessionDate))
+                        {
+                            <div class="group" x-data="{ open: false }">
+                                <!-- Seans Başlık -->
+                                <div class="p-4 hover:bg-gray-50 transition-colors cursor-pointer">
+                                    <div @@click="open = !open" class="flex items-center justify-between gap-4">
+                                        <div class="flex items-center gap-4">
+                                            <div class="w-10 h-10 bg-blue-50 rounded-xl flex items-center justify-center border border-blue-100">
+                                                <svg class="w-5 h-5 text-blue-600 transform transition-transform duration-200"
+                                                     :class="{ 'rotate-90': open }"
+                                                     fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7" />
+                                                </svg>
+                                            </div>
+                                            <div class="flex items-center gap-4">
+                                                <div>
+                                                    <div class="font-semibold text-gray-900 flex items-center gap-2">
+                                                        @session.SessionDate.ToString("dd MMMM yyyy")
+                                                        <span class="text-sm font-medium text-blue-600">
+                                                            (@session.StartTime.ToString(@"hh\:mm") - @session.EndTime.ToString(@"hh\:mm"))
+                                                        </span>
+                                                    </div>
+                                                    <div class="text-sm text-gray-500 mt-1">
+                                                        @session.Attendances.Count öğrenci kaydı
+                                                    </div> 
+                                                </div>
+                                            </div>
+                                        </div>
+                                        <div class="flex items-center gap-3">
+                                            <button class="bulk-delete-btn px-3 py-1.5 bg-red-50 hover:bg-red-100 border border-red-200 text-red-700 rounded-lg text-sm font-medium transition-colors shadow-sm"
+                                                    data-lessonid="@lesson.LessonId"
+                                                    data-sessiondate="@session.SessionDate.ToString("yyyy-MM-dd")"
+                                                    data-starttime="@session.StartTime.ToString(@"hh\:mm")"
+                                                    data-endtime="@session.EndTime.ToString(@"hh\:mm")">
+                                                🗑️ Tümünü Sil
+                                            </button>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <!-- Öğrenci Listesi -->
+                                <div x-show="open" x-collapse class="px-4 pb-4">
+                                    <div class="overflow-x-auto rounded-xl border border-gray-100 shadow-sm">
+                                        <table class="w-full divide-y divide-gray-100">
+                                            <thead class="bg-gray-50">
+                                                <tr>
+                                                    <th class="px-5 py-3.5 text-left text-sm font-semibold text-gray-900 min-w-[200px]">Öğrenci</th>
+                                                    <th class="px-5 py-3.5 text-left text-sm font-semibold text-gray-900">Durum</th>
+                                                    <th class="px-5 py-3.5 text-left text-sm font-semibold text-gray-900">Başlangıç</th>
+                                                    <th class="px-5 py-3.5 text-left text-sm font-semibold text-gray-900">Bitiş</th>
+                                                    <th class="px-5 py-3.5 text-right text-sm font-semibold text-gray-900">İşlemler</th>
+                                                </tr>
+                                            </thead>
+                                            <tbody class="divide-y divide-gray-100 bg-white">
+                                                @foreach (var attendance in session.Attendances)
+                                                {
+                                                    <tr class="hover:bg-gray-50 transition-colors">
+                                                        <td class="px-5 py-4 text-sm font-medium text-gray-900">@attendance.Student.FullName</td>
+                                                        <td class="px-5 py-4">
+                                                            <span class="@GetStatusBadge(attendance.Status) px-2.5 py-1.5 rounded-lg text-xs font-medium inline-flex items-center gap-1.5">
+                                                                @GetStatusText(attendance.Status)
+                                                            </span>
+                                                        </td>
+                                                        <td class="px-5 py-4 text-sm text-gray-600">@attendance.StartTime.ToString(@"hh\:mm")</td>
+                                                        <td class="px-5 py-4 text-sm text-gray-600">@attendance.EndTime.ToString(@"hh\:mm")</td>
+                                                        <td class="px-5 py-4 text-right">
+                                                            <div class="flex justify-end gap-2">
+                                                                <button class="edit-btn p-2 text-gray-400 hover:text-blue-600 rounded-lg hover:bg-blue-50 transition-colors duration-150"
+                                                                        data-id="@attendance.AttendanceId">
+                                                                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15.232 5.232l3.536 3.536m-2.036-5.036a2.5 2.5 0 113.536 3.536L6.5 21.036H3v-3.572L16.732 3.732z" />
+                                                                    </svg>
+                                                                </button>
+                                                            </div>
+                                                        </td>
+                                                    </tr>
+                                                }
+                                            </tbody>
+                                        </table>
+                                    </div>
+                                </div>
+                            </div>
+                        }
+                    </div>
+                </div>
+            }
+        </div>
+    </div>
+</div>
+
+@functions {
+    string GetStatusText(AttendanceStatus status) => status switch
+    {
+        AttendanceStatus.Present => "Katıldı",
+        AttendanceStatus.Absent => "Katılmadı",
+        AttendanceStatus.Excused => "İzinli",
+        _ => "Belirsiz"
+    };
+
+    string GetStatusBadge(AttendanceStatus status) => status switch
+    {
+        AttendanceStatus.Present => "bg-green-100 text-green-800",
+        AttendanceStatus.Absent => "bg-red-100 text-red-800",
+        AttendanceStatus.Excused => "bg-yellow-100 text-yellow-800",
+        _ => "bg-gray-100 text-gray-800"
+    };
+}
+
+<!-- Alpine.js ve SweetAlert2 -->
+<script src="https://unpkg.com/alpinejs@3.x.x/dist/cdn.min.js" defer></script>
+<script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+
+
+<script>
+    $(document).ready(function () {
+        // Düzenle butonuna tıklama
+        $(".edit-btn").click(function (e) {
+            e.preventDefault();
+            var attendanceId = $(this).data("id");
+
+            Swal.fire({
+                title: 'Yoklama Kaydını Düzenle',
+                html: `<select id="swal-status" class="swal2-input">
+                           <option value="Present">Katıldı</option>
+                           <option value="Absent">Katılmadı</option>
+                           <option value="Excused">İzinli</option>
+                       </select>
+                       <textarea id="swal-explanation" class="swal2-textarea" placeholder="Açıklama (İzinli seçildiğinde zorunlu)" style="display:none;"></textarea>`,
+                focusConfirm: false,
+                preConfirm: () => {
+                    const status = document.getElementById('swal-status').value;
+                    const explanation = document.getElementById('swal-explanation').value;
+                    if(status === 'Excused' && explanation.trim() === ''){
+                        Swal.showValidationMessage('İzinli seçildiğinde açıklama girmeniz zorunludur.');
+                    }
+                    return { status: status, explanation: explanation };
+                },
+                didOpen: () => {
+                    const statusSelect = document.getElementById('swal-status');
+                    const explanationTextarea = document.getElementById('swal-explanation');
+                    statusSelect.addEventListener('change', () => {
+                        if(statusSelect.value === 'Excused'){
+                            explanationTextarea.style.display = 'block';
+                        } else {
+                            explanationTextarea.style.display = 'none';
+                        }
+                    });
+                }
+            }).then((result) => {
+                if (result.isConfirmed) {
+                    $.ajax({
+                        url: '/Teacher/UpdateAttendance',
+                        type: 'POST',
+                        contentType: 'application/json',
+                        data: JSON.stringify({
+                            attendanceId: attendanceId,
+                            status: result.value.status,
+                            explanation: result.value.explanation
+                        }),
+                        success: function(response) {
+                            if(response.success){
+                                Swal.fire({
+                                    icon: 'success',
+                                    title: 'Güncellendi!',
+                                    showConfirmButton: false,
+                                    timer: 1500
+                                }).then(() => {
+                                    location.reload();
+                                });
+                            } else {
+                                Swal.fire('Hata', response.error, 'error');
+                            }
+                        },
+                        error: function(){
+                            Swal.fire('Hata', 'Güncelleme işlemi sırasında bir hata oluştu.', 'error');
+                        }
+                    });
+                }
+            });
+        });
+
+
+                // Toplu Silme İşlemi
+        document.querySelectorAll('.bulk-delete-btn').forEach(btn => {
+            btn.addEventListener('click', function(e) {
+                e.stopPropagation();
+                const button = this;
+                const lessonId = button.dataset.lessonid;
+                const sessionDate = button.dataset.sessiondate;
+                const startTime = button.dataset.starttime;
+                const endTime = button.dataset.endtime;
+
+                Swal.fire({
+                    title: 'Emin misiniz?',
+                    text: "Bu oturumdaki tüm kayıtlar silinecek!",
+                    icon: 'warning',
+                    showCancelButton: true,
+                    confirmButtonColor: '#ef4444',
+                    cancelButtonColor: '#64748b',
+                    confirmButtonText: 'Sil',
+                    cancelButtonText: 'İptal'
+                }).then((result) => {
+                    if (result.isConfirmed) {
+                        $.ajax({
+                            url: '/Teacher/DeleteAttendanceGroup',
+                            type: 'POST',
+                            contentType: 'application/json',
+                            data: JSON.stringify({
+                                lessonId: lessonId,
+                                sessionDate: sessionDate,
+                                startTime: startTime,
+                                endTime: endTime
+                            }),
+                            success: function(response) {
+                                if(response.success) {
+                                    Swal.fire('Silindi!', '', 'success').then(() => {
+                                        location.reload();
+                                    });
+                                } else {
+                                    Swal.fire('Hata!', response.error, 'error');
+                                }
+                            },
+                            error: function(xhr, status, error) {
+                                Swal.fire('Hata!', 'Silme işlemi sırasında bir hata oluştu!', 'error');
+                            }
+                        });
+                    }
+                });
+            });
+        });
+
+
+
+    });
+</script>
+

@@ -1,0 +1,46 @@
+﻿@{
+    Layout = "_LoginLayout";  // Bu sayfa "_Layout.cshtml" layout dosyasını kullanacak
+}
+@if (TempData["ErrorMessage"] != null)
+{
+    <div id="alertBox" class="alert alert-danger position-fixed top-0 start-50 translate-middle-x mt-3"
+         style="display: none; z-index: 1050;">
+        @TempData["ErrorMessage"]
+    </div>
+
+    <script>
+        $(document).ready(function () {
+            // Alert kutusu önce yukarıdan yavaşça insin (slideDown)
+            $("#alertBox").slideDown(500).delay(3000).slideUp(500);
+        });
+    </script>
+}
+
+
+
+<div class="kutu">
+    <img src="~/img/logo.png" />
+    
+    <h1 style="margin-top:10px">Giriş Ekranı</h1>
+
+    <form asp-action="Login" method="POST">
+        @Html.AntiForgeryToken()
+
+        <div class="input-box">
+            <input type="email" name="Email" placeholder="E-posta" required>
+            <i class="fas fa-envelope"></i>
+        </div>
+
+        <div class="input-box">
+            <input type="password" name="Password" id="sifre" placeholder="Şifre" required>
+            <i class="fas fa-lock"></i>
+        </div>
+
+        <div class="d-grid">
+            <button type="submit" class="button">Giriş Yap</button>
+        </div>
+        <div class="text-center mt-3">
+            <a href="@Url.Action("Register")" class="text-white">Hesabınız yok mu? Kayıt Ol</a>
+        </div>
+    </form>
+</div>

@@ -1,0 +1,40 @@
+﻿@{
+    Layout = "_LoginLayout";
+    ViewData["Title"] = "Doğrulama";
+}
+
+<div class="kutu">
+    <img src="~/img/logo.png" />
+    <h1>Doğrulama Kodu</h1>
+
+    @if (TempData["ResendSuccess"] != null)
+    {
+        <div class="alert alert-success mb-3">
+            @TempData["ResendSuccess"]
+        </div>
+    }
+
+    @if (!ViewData.ModelState.IsValid)
+    {
+        <div class="alert alert-danger mb-3">
+            @Html.ValidationSummary()
+        </div>
+    }
+
+    <form asp-action="Verify" method="POST">
+        @Html.AntiForgeryToken()
+
+        <div class="input-box">
+            <input type="number" name="code" placeholder="6 Haneli Kod" required>
+            <i class="fas fa-shield-alt"></i>
+        </div>
+
+        <div class="d-grid">
+            <button type="submit" class="button">Doğrulayı Tamamla</button>
+        </div>
+
+        <div class="text-center mt-3">
+            <a href="@Url.Action("ResendCode")" class="text-white">Kodu Yeniden Gönder</a>
+        </div>
+    </form>
+</div>

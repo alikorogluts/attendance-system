@@ -1,0 +1,33 @@
+@inject Microsoft.AspNetCore.Antiforgery.IAntiforgery Antiforgery
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta name="csrf-token" content="@Antiforgery.GetAndStoreTokens(Context).RequestToken" />
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>@ViewData["Title"] - Giriş Ekranı</title>
+    <script src="~/lib/jquery/dist/jquery.min.js"></script>
+    <script>
+      $.ajaxSetup({beforeSend: function(xhr, settings) {
+        if (!settings.crossDomain && !/^(GET|HEAD|OPTIONS)$/i.test(settings.type)) {
+          xhr.setRequestHeader("RequestVerificationToken", document.querySelector('meta[name="csrf-token"]').content);
+        }
+      }});
+    </script>
+
+    <!-- Bootstrap CSS -->
+    <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
+    <!-- Font Awesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <link rel="stylesheet" href="~/css/login.css" />
+    <link rel="shortcut icon" href="https://www.artvin.edu.tr/assets/themes/mint/assets/images/favicon.ico">
+    @RenderSection("Styles", required: false)
+</head>
+<body>
+    @RenderBody()
+    <!-- Bootstrap JS -->
+    <script src="/js/site.js"></script>
+    <script src="~/lib/bootstrap/dist/js/bootstrap.min.js"></script>
+    @RenderSection("Scripts", required: false)
+</body>
+</html>

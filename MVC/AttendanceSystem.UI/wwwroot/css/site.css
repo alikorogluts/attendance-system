@@ -1,0 +1,123 @@
+@keyframes slideIn {
+    from {
+        transform: translateX(-100%);
+        opacity: 0;
+    }
+
+    to {
+        transform: translateX(0);
+        opacity: 1;
+    }
+}
+
+.sidebar-glass {
+    background: rgba(21, 23, 43, 0.95);
+    backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px);
+}
+
+.active-menu-item {
+    background: rgba(255,255,255,0.1);
+    position: relative;
+    padding-left: 28px !important;
+}
+
+    .active-menu-item::before {
+        content: '';
+        position: absolute;
+        left: 0;
+        top: 50%;
+        transform: translateY(-50%);
+        width: 4px;
+        height: 60%;
+        background: #3B82F6;
+        border-radius: 2px;
+    }
+
+    .active-menu-item::after {
+        content: '';
+        position: absolute;
+        right: 20px;
+        top: 50%;
+        transform: translateY(-50%);
+        width: 8px;
+        height: 8px;
+        background: #3B82F6;
+        border-radius: 50%;
+        filter: blur(2px);
+        opacity: 0.3;
+    }
+
+.sidebar-overlay {
+    display: none;
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background: rgba(0,0,0,0.5);
+    z-index: 40;
+}
+
+@media (max-width: 1023px) {
+    .sidebar-overlay.active {
+        display: block;
+    }
+}
+
+.lg-sidebar-closed {
+    transform: translateX(-100%) !important;
+}
+
+.header-notification-badge {
+    top: -6px;
+    right: -8px;
+}
+
+.card-hover {
+    transition: transform 0.2s, box-shadow 0.2s;
+}
+
+    .card-hover:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1);
+    }
+
+/* Yeni header stilleri */
+.header-content {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    width: 100%;
+    height: 100%;
+}
+
+.right-header-section {
+    display: flex;
+    align-items: center;
+    gap: 1.5rem;
+    margin-left: auto;
+}
+
+.expanded-header {
+    left: 0 !important;
+    width: 100% !important;
+}
+.toast {
+    min-width: 350px;
+    transition: all 0.3s ease;
+}
+
+.attendance-status {
+    width: 180px;
+    cursor: pointer;
+    transition: all 0.2s ease;
+}
+
+    .attendance-status:hover {
+        transform: scale(1.02);
+    }
+
+
+
+

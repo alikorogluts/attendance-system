@@ -30,3 +30,14 @@ jobs:
       - run: flutter pub get --enforce-lockfile
       - run: flutter test
       - run: flutter analyze --no-fatal-infos --no-fatal-warnings
+  recovered-mvc:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09
+      - uses: actions/setup-dotnet@67a3573c9a986a3f9c594539f4ab511d57bb3ce9
+        with:
+          dotnet-version: 9.0.x
+      - run: dotnet build MVC/AttendanceSystem.sln -c Release
+      - run: dotnet build MVC/AttendanceSystem.Business/AttendanceSystem.Business.csproj -c Release
+      - run: dotnet build "MVC/AttendanceSystem.Business .DAL/AttendanceSystem.DAL.csproj" -c Release
