@@ -10,6 +10,12 @@ Real captures of the restored ASP.NET Core MVC module running in an isolated dev
 | --- | --- |
 | [![Attendance sign in](docs/screenshots/mvc-login.jpg)](docs/screenshots/mvc-login.jpg) | [![Attendance registration](docs/screenshots/mvc-register.jpg)](docs/screenshots/mvc-register.jpg) |
 
+**Independent password reset website**
+
+Actual original Razor form rendered in a local .NET 10 compatibility test with a synthetic reset-code verification response. No real account was used and no password change was submitted. The repository still targets the original .NET 6 framework.
+
+[![Password reset form](docs/screenshots/password-reset.jpg)](docs/screenshots/password-reset.jpg)
+
 ## Project structure
 
 | Component | Technology | Purpose |
