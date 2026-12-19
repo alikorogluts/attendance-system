@@ -2,6 +2,14 @@
 
 An academic attendance tracking system for teachers and students. The original API, Flutter application and independent password reset website are restored from the May 2025 project backup. The earlier MVC web module is also retained as a separate application.
 
+## Interface screenshots
+
+Real captures of the restored ASP.NET Core MVC module running in an isolated development environment. No real student records or credentials are shown. These are the historical web screens, not screenshots of the Flutter app.
+
+| MVC sign in | MVC registration |
+| --- | --- |
+| [![Attendance sign in](docs/screenshots/mvc-login.jpg)](docs/screenshots/mvc-login.jpg) | [![Attendance registration](docs/screenshots/mvc-register.jpg)](docs/screenshots/mvc-register.jpg) |
+
 ## Project structure
 
 | Component | Technology | Purpose |
